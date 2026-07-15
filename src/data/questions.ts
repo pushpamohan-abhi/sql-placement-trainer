@@ -1,1148 +1,6001 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
+// ============================================================================
+// DATA MODEL TYPES
+// ============================================================================
 
-import { SQLQuestion } from '../types';
+export interface SQLQuestion {
+  id: string;
+  topic: 'WHERE' | 'ORDER BY' | 'GROUP BY';
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  marks: number;
+  question: string;
+  expectedSQL: string;
+  expectedOutput: any[];
+  hint: string;
+}
 
-export const sqlQuestions: SQLQuestion[] = [
-  // ==========================================
-  // TOPIC 1: Basic SELECT (1-10)
-  // ==========================================
-  {
-    id: 1,
-    title: 'Select All Customers',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'Write a query to retrieve all columns and records from the Customers table.',
-    hint: 'Use the asterisk (*) wildcard operator after SELECT to select all columns.',
-    explanation: 'The SELECT * statement is used to fetch all columns and rows from a target table. Here, Customers is our target.',
-    correctSql: 'SELECT * FROM Customers;',
-    initialCode: '-- Write your query here\n'
-  },
-  {
-    id: 2,
-    title: 'Select Specific Columns',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'Retrieve only the first_name and last_name of all customers.',
-    hint: 'List the column names first_name and last_name separated by a comma after the SELECT keyword.',
-    explanation: 'By specifying columns instead of using *, we retrieve a projected subset of columns, which is a best practice for database performance.',
-    correctSql: 'SELECT first_name, last_name FROM Customers;',
-    initialCode: 'SELECT ___ , ___ FROM Customers;'
-  },
-  {
-    id: 3,
-    title: 'Retrieve Product Offerings',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'Get the product_name and price of all products available in the inventory.',
-    hint: 'Select the column names product_name and price from the Products table.',
-    explanation: 'This statement projects only the name and price dimensions from the Products table for all inventory items.',
-    correctSql: 'SELECT product_name, price FROM Products;',
-    initialCode: '-- Get product name and price\n'
-  },
-  {
-    id: 4,
-    title: 'Retrieve Departments and Budgets',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'Select the department_name and budget from the Departments table.',
-    hint: 'Identify the columns department_name and budget from the Departments table.',
-    explanation: 'Selects the departments and their corresponding budgets to give a quick overview of corporate funding allocations.',
-    correctSql: 'SELECT department_name, budget FROM Departments;',
-    initialCode: 'SELECT ___ , ___ FROM ___ ;'
-  },
-  {
-    id: 5,
-    title: 'Unique Customer Cities',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'List all unique cities where your customers reside. Eliminate duplicates.',
-    hint: 'Use the DISTINCT keyword before the column name city.',
-    explanation: 'The DISTINCT keyword in SQL is used to return only unique (different) values from a specific column, removing all duplicates.',
-    correctSql: 'SELECT DISTINCT city FROM Customers;',
-    initialCode: 'SELECT DISTINCT ___ FROM Customers;'
-  },
-  {
-    id: 6,
-    title: 'Unique Employee Job Titles',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'Find all unique job titles among the employees in the organization.',
-    hint: 'Select the DISTINCT values from the job_title column of the Employees table.',
-    explanation: 'This query identifies all distinct occupational roles present in the Employees database table.',
-    correctSql: 'SELECT DISTINCT job_title FROM Employees;',
-    initialCode: '-- Retrieve distinct job titles\n'
-  },
-  {
-    id: 7,
-    title: 'Distinct Product Categories',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'Select all distinct product categories available in the inventory.',
-    hint: 'Apply the DISTINCT keyword to the category column in the Products table.',
-    explanation: 'Returns a unique list of categories represented by active product items in stock.',
-    correctSql: 'SELECT DISTINCT category FROM Products;',
-    initialCode: 'SELECT ___ category FROM Products;'
-  },
-  {
-    id: 8,
-    title: 'Represented Departments',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'Find the distinct department IDs represented in the Employees table.',
-    hint: 'Query distinct department_id values from the Employees table.',
-    explanation: 'Allows HR to see which departments currently have at least one assigned employee.',
-    correctSql: 'SELECT DISTINCT department_id FROM Employees;',
-    initialCode: '-- Write distinct query\n'
-  },
-  {
-    id: 9,
-    title: 'Employee Names and Emails',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'List the first_name, last_name, and corporate email of all employees.',
-    hint: 'Specify first_name, last_name, and email from the Employees table.',
-    explanation: 'Retrieves corporate contact credentials for all staff members.',
-    correctSql: 'SELECT first_name, last_name, email FROM Employees;',
-    initialCode: 'SELECT first_name, ___ , ___ FROM Employees;'
-  },
-  {
-    id: 10,
-    title: 'Retrieve Complete Department Details',
-    topic: 'Basic SELECT',
-    difficulty: 'Easy',
-    question: 'Retrieve all columns from the Departments table.',
-    hint: 'Use SELECT * from the Departments table.',
-    explanation: 'Fetches the complete directory details of all organizational departments.',
-    correctSql: 'SELECT * FROM Departments;',
-    initialCode: '-- Select all departments\n'
-  },
+export interface SQLCardTopic {
+  id: string;
+  title: string;
+  definition: string;
+  syntax: string;
+  example: string;
+  interviewTips: string[];
+}
 
-  // ==========================================
-  // TOPIC 2: Filtering & Sorting (11-20)
-  // ==========================================
-  {
-    id: 11,
-    title: 'Filter Customers by City',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: "Find all details of customers who reside in 'New York'.",
-    hint: "Use a WHERE clause to check if city equals 'New York'. Note that string literals must be in single quotes.",
-    explanation: "The WHERE clause filters rows that meet a specific condition. Here, city must equal the literal string 'New York'.",
-    correctSql: "SELECT * FROM Customers WHERE city = 'New York';",
-    initialCode: 'SELECT * FROM Customers WHERE ___ = \'New York\';'
-  },
-  {
-    id: 12,
-    title: 'High-Priced Products',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: 'Find all products that have a price strictly greater than 200.',
-    hint: 'Use a WHERE clause with the greater-than (>) comparison operator on the price column.',
-    explanation: 'Filters the rows of the Products table, returning only products whose price is strictly greater than 200.00.',
-    correctSql: 'SELECT * FROM Products WHERE price > 200;',
-    initialCode: 'SELECT * FROM Products WHERE price ___ 200;'
-  },
-  {
-    id: 13,
-    title: 'Active Customers Sorted by Join Date',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: "Get all details of 'Active' customers, sorted by their join_date in descending order.",
-    hint: "Use WHERE status = 'Active' and ORDER BY join_date DESC at the end of the query.",
-    explanation: "The ORDER BY clause is used to sort results. Adding the DESC keyword sorts them from newest to oldest join dates.",
-    correctSql: "SELECT * FROM Customers WHERE status = 'Active' ORDER BY join_date DESC;",
-    initialCode: 'SELECT * FROM Customers WHERE status = \'Active\' ORDER BY ___ DESC;'
-  },
-  {
-    id: 14,
-    title: 'High Salary Staff Search',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: 'List all employees with an annual salary of at least 90,000, sorted by salary in descending order.',
-    hint: 'Use the >= (greater than or equal to) operator in the WHERE clause and order by salary DESC.',
-    explanation: 'Filters employees earning $90,000 or more, presenting them starting with the highest-paid individuals.',
-    correctSql: 'SELECT * FROM Employees WHERE salary >= 90000 ORDER BY salary DESC;',
-    initialCode: '-- Filter salaries and sort\n'
-  },
-  {
-    id: 15,
-    title: 'Find Completed Orders',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: "Retrieve all order records from the Orders table that have a status of 'Completed'.",
-    hint: "Filter where status equals 'Completed' using the WHERE clause.",
-    explanation: "Restricts order receipts to completed transactions only, helping isolate successful checkout events.",
-    correctSql: "SELECT * FROM Orders WHERE status = 'Completed';",
-    initialCode: 'SELECT * FROM Orders WHERE status = ___ ;'
-  },
-  {
-    id: 16,
-    title: 'Budget Electronics Filter',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: "Find all products in the 'Electronics' category with a price strictly under 500.",
-    hint: "Combine two conditions in the WHERE clause using the logical AND operator: category = 'Electronics' AND price < 500.",
-    explanation: 'The logical AND operator requires both filtering criteria (category matching and price thresholds) to evaluate as true for a record to be returned.',
-    correctSql: "SELECT * FROM Products WHERE category = 'Electronics' AND price < 500;",
-    initialCode: '-- Select budget electronics\n'
-  },
-  {
-    id: 17,
-    title: 'Pattern Matching Names',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: 'List all customers whose first name begins with the letter J.',
-    hint: "Use the LIKE operator in your WHERE clause combined with the percentage wildcard: WHERE first_name LIKE 'J%'.",
-    explanation: "The LIKE operator is used in WHERE clauses to search for specific character patterns. The '%' wildcard represents zero, one, or multiple characters.",
-    correctSql: "SELECT * FROM Customers WHERE first_name LIKE 'J%';",
-    initialCode: 'SELECT * FROM Customers WHERE first_name LIKE ___ ;'
-  },
-  {
-    id: 18,
-    title: 'Mid-Range Autumn Orders',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: 'Find all orders placed between 100 and 1000 in total amount.',
-    hint: 'Use the BETWEEN operator on the total_amount column: WHERE total_amount BETWEEN 100 AND 1000.',
-    explanation: 'The BETWEEN operator selects values within a given range (inclusive of endpoints), serving as a clean alternative to >= and <= combination.',
-    correctSql: 'SELECT * FROM Orders WHERE total_amount BETWEEN 100 AND 1000;',
-    initialCode: 'SELECT * FROM Orders WHERE total_amount BETWEEN ___ AND ___ ;'
-  },
-  {
-    id: 19,
-    title: 'Filter Recent Employees',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: "List all employees hired after '2022-01-01', sorted chronologically by their hire_date.",
-    hint: "Filter with hire_date > '2022-01-01' and sort using ORDER BY hire_date ASC (or simply ORDER BY hire_date).",
-    explanation: 'Chronological filtering compares dates as ISO-standard strings. Sorting defaults to ascending (ASC) order, starting with the earliest hire date.',
-    correctSql: "SELECT * FROM Employees WHERE hire_date > '2022-01-01' ORDER BY hire_date;",
-    initialCode: '-- Sort chronologically\n'
-  },
-  {
-    id: 20,
-    title: 'Low Stock Warnings',
-    topic: 'Filtering & Sorting',
-    difficulty: 'Easy',
-    question: 'Find all products that have a stock quantity strictly less than 35, sorted by stock_quantity in ascending order.',
-    hint: 'Use WHERE stock_quantity < 35 and ORDER BY stock_quantity.',
-    explanation: 'Isolates inventory items that are running low in stock to alert operations, presenting the lowest stock items first.',
-    correctSql: 'SELECT * FROM Products WHERE stock_quantity < 35 ORDER BY stock_quantity;',
-    initialCode: 'SELECT * FROM Products WHERE stock_quantity ___ ORDER BY ___ ;'
-  },
-
-  // ==========================================
-  // TOPIC 3: Aggregate Functions (21-30)
-  // ==========================================
-  {
-    id: 21,
-    title: 'Total Customer Count',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: 'Count the total number of customers registered in the database.',
-    hint: 'Use the COUNT() aggregate function. You can pass * or customer_id inside the function.',
-    explanation: 'COUNT(*) counts every row in the table, returning the total tally of customers.',
-    correctSql: 'SELECT COUNT(*) FROM Customers;',
-    initialCode: 'SELECT COUNT(___) FROM Customers;'
-  },
-  {
-    id: 22,
-    title: 'Sum of Corporate Budgets',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: 'Calculate the total budget of all departments combined.',
-    hint: 'Use the SUM() function on the budget column from the Departments table.',
-    explanation: 'The SUM() function adds up all numeric entries in a column across the selected rows.',
-    correctSql: 'SELECT SUM(budget) FROM Departments;',
-    initialCode: 'SELECT SUM(___) FROM Departments;'
-  },
-  {
-    id: 23,
-    title: 'Average Product Price',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: 'Find the average price of all products in the catalog.',
-    hint: 'Use the AVG() aggregate function on the price column.',
-    explanation: 'AVG() computes the mean price of all product rows to give catalog context.',
-    correctSql: 'SELECT AVG(price) FROM Products;',
-    initialCode: 'SELECT AVG(___) FROM Products;'
-  },
-  {
-    id: 24,
-    title: 'Maximum Order Value',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: 'Get the maximum single order total_amount from the Orders table.',
-    hint: 'Use the MAX() aggregate function on the total_amount column.',
-    explanation: 'MAX() returns the highest numeric value in the specified column, showing the single largest purchase amount.',
-    correctSql: 'SELECT MAX(total_amount) FROM Orders;',
-    initialCode: 'SELECT MAX(___) FROM Orders;'
-  },
-  {
-    id: 25,
-    title: 'Minimum Employee Salary',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: 'Find the minimum annual salary among all employees in the organization.',
-    hint: 'Use the MIN() aggregate function on the salary column of the Employees table.',
-    explanation: 'MIN() extracts the lowest salary figure recorded in the corporate roster.',
-    correctSql: 'SELECT MIN(salary) FROM Employees;',
-    initialCode: 'SELECT MIN(___) FROM Employees;'
-  },
-  {
-    id: 26,
-    title: 'Count Active Customer Base',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: "Count the number of customers whose account status is currently 'Active'.",
-    hint: "Use COUNT(*) and add a WHERE status = 'Active' filter.",
-    explanation: 'Combines an aggregate count with a conditional WHERE filter to isolate the size of the active user base.',
-    correctSql: "SELECT COUNT(*) FROM Customers WHERE status = 'Active';",
-    initialCode: 'SELECT COUNT(*) FROM Customers WHERE status = ___ ;'
-  },
-  {
-    id: 27,
-    title: 'Sum of Completed Revenues',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: "Calculate the sum of all order totals for transactions with a status of 'Completed'.",
-    hint: "Sum the total_amount column and filter by WHERE status = 'Completed'.",
-    explanation: 'Calculates actual corporate revenue by summing only successful, completed checkouts.',
-    correctSql: "SELECT SUM(total_amount) FROM Orders WHERE status = 'Completed';",
-    initialCode: 'SELECT SUM(total_amount) FROM Orders WHERE ___ = \'Completed\';'
-  },
-  {
-    id: 28,
-    title: 'Average Employee Compensation',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: 'Find the average annual salary of all employees.',
-    hint: 'Use the AVG() function on the salary column of the Employees table.',
-    explanation: 'Computes the standard mean salary for employee overhead budget planning.',
-    correctSql: 'SELECT AVG(salary) FROM Employees;',
-    initialCode: '-- Find average employee salary\n'
-  },
-  {
-    id: 29,
-    title: 'Most Expensive Product Cost',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: 'Find the highest product price in the catalog.',
-    hint: 'Use MAX(price) on the Products table.',
-    explanation: 'Retrieves the absolute peak price point in the current retail catalog.',
-    correctSql: 'SELECT MAX(price) FROM Products;',
-    initialCode: 'SELECT MAX(price) FROM ___ ;'
-  },
-  {
-    id: 30,
-    title: 'Cancelled Orders Counter',
-    topic: 'Aggregate Functions',
-    difficulty: 'Easy',
-    question: "Count the total number of orders that have been 'Cancelled'.",
-    hint: "Filter WHERE status = 'Cancelled' and use COUNT(*).",
-    explanation: 'Monitors friction points by checking the volume of terminated client order transactions.',
-    correctSql: "SELECT COUNT(*) FROM Orders WHERE status = 'Cancelled';",
-    initialCode: '-- Count cancelled orders\n'
-  },
-
-  // ==========================================
-  // TOPIC 4: GROUP BY (31-40)
-  // ==========================================
-  {
-    id: 31,
-    title: 'City-wise Customer Distribution',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Count the number of customers residing in each city. Project city and the customer count.',
-    hint: 'Select city and COUNT(*), and include a GROUP BY city clause at the end.',
-    explanation: 'The GROUP BY clause groups rows that have the same values into summary rows. Here, it counts customers separately for each city.',
-    correctSql: 'SELECT city, COUNT(*) FROM Customers GROUP BY city;',
-    initialCode: 'SELECT city, COUNT(*) FROM Customers GROUP BY ___ ;'
-  },
-  {
-    id: 32,
-    title: 'Average Category Pricing',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Find the average product price for each product category.',
-    hint: 'Select category and AVG(price) from Products, and GROUP BY category.',
-    explanation: 'Groups products by their inventory categories to discover the mean retail cost of items inside each category.',
-    correctSql: 'SELECT category, AVG(price) FROM Products GROUP BY category;',
-    initialCode: 'SELECT category, AVG(price) FROM Products GROUP BY ___ ;'
-  },
-  {
-    id: 33,
-    title: 'Total Order Spending By Customer',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Calculate the total amount spent on orders by each customer_id.',
-    hint: 'Select customer_id and SUM(total_amount) from Orders, and group by customer_id.',
-    explanation: 'Summing transaction values grouped by buyer IDs shows total gross customer lifetime value.',
-    correctSql: 'SELECT customer_id, SUM(total_amount) FROM Orders GROUP BY customer_id;',
-    initialCode: '-- Group orders by customer\n'
-  },
-  {
-    id: 34,
-    title: 'Department Headcount',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Count the number of employees currently hired in each department_id.',
-    hint: 'Select department_id and COUNT(*) from Employees, and GROUP BY department_id.',
-    explanation: 'Extracts team-size counts across corporate department IDs.',
-    correctSql: 'SELECT department_id, COUNT(*) FROM Employees GROUP BY department_id;',
-    initialCode: 'SELECT department_id, COUNT(*) FROM Employees GROUP BY ___ ;'
-  },
-  {
-    id: 35,
-    title: 'Budget Allocation By Location',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Find the sum of budgets for each department location.',
-    hint: 'Select location and SUM(budget) from Departments, and GROUP BY location.',
-    explanation: 'Collates department financial records by geographic office hub locations.',
-    correctSql: 'SELECT location, SUM(budget) FROM Departments GROUP BY location;',
-    initialCode: '-- Group budget by location\n'
-  },
-  {
-    id: 36,
-    title: 'Peak Salary By Role',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Find the maximum employee salary for each distinct job_title.',
-    hint: 'Select job_title and MAX(salary) from Employees, grouping by job_title.',
-    explanation: 'Gives insight into compensation ceilings across different operational titles.',
-    correctSql: 'SELECT job_title, MAX(salary) FROM Employees GROUP BY job_title;',
-    initialCode: 'SELECT job_title, MAX(salary) FROM Employees GROUP BY ___ ;'
-  },
-  {
-    id: 37,
-    title: 'Stock Volume By Category',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Calculate the total sum of stock_quantity for each product category.',
-    hint: 'Select category and SUM(stock_quantity) from Products, and group by category.',
-    explanation: 'Assesses product categories to determine total physical inventory storage allocations.',
-    correctSql: 'SELECT category, SUM(stock_quantity) FROM Products GROUP BY category;',
-    initialCode: '-- Group stock by category\n'
-  },
-  {
-    id: 38,
-    title: 'Order Status Counts',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Count how many orders exist in each order status category.',
-    hint: 'Select status and COUNT(*) from Orders, and GROUP BY status.',
-    explanation: 'Helps fulfillment teams evaluate open order load by state counts.',
-    correctSql: 'SELECT status, COUNT(*) FROM Orders GROUP BY status;',
-    initialCode: 'SELECT status, COUNT(*) FROM Orders GROUP BY ___ ;'
-  },
-  {
-    id: 39,
-    title: 'Manager Headcount Control',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Group employees by manager_id to find how many employees report directly to each manager. Exclude employees with no manager.',
-    hint: 'Select manager_id and COUNT(*), group by manager_id, and filter out NULL managers using WHERE manager_id IS NOT NULL.',
-    explanation: 'Aggregates team reporting lines to check supervisor headcount load, skipping top-level executives.',
-    correctSql: 'SELECT manager_id, COUNT(*) FROM Employees WHERE manager_id IS NOT NULL GROUP BY manager_id;',
-    initialCode: 'SELECT manager_id, COUNT(*) FROM Employees WHERE manager_id IS NOT NULL GROUP BY ___ ;'
-  },
-  {
-    id: 40,
-    title: 'Earliest Join Date By Status',
-    topic: 'GROUP BY',
-    difficulty: 'Medium',
-    question: 'Find the earliest join_date for each customer status group.',
-    hint: 'Select status and MIN(join_date) from Customers, grouped by status.',
-    explanation: 'Calculates the age of the oldest account registration within active and inactive cohort pools.',
-    correctSql: 'SELECT status, MIN(join_date) FROM Customers GROUP BY status;',
-    initialCode: '-- Find earliest join date by status\n'
-  },
-
-  // ==========================================
-  // TOPIC 5: HAVING (41-50)
-  // ==========================================
-  {
-    id: 41,
-    title: 'Densely Populated Cities',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'Find all cities that have more than 1 registered customer. Output city and customer count.',
-    hint: 'Use GROUP BY city and a HAVING clause checking COUNT(*) > 1.',
-    explanation: 'The HAVING clause filters grouped summaries. Unlike WHERE, HAVING applies directly to aggregated expressions (like COUNT).',
-    correctSql: 'SELECT city, COUNT(*) FROM Customers GROUP BY city HAVING COUNT(*) > 1;',
-    initialCode: 'SELECT city, COUNT(*) FROM Customers GROUP BY city HAVING COUNT(*) ___ 1;'
-  },
-  {
-    id: 42,
-    title: 'Premium Product Categories',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'List all product categories that have an average unit price strictly greater than 150.',
-    hint: 'Group by category, select average price, and add HAVING AVG(price) > 150.',
-    explanation: 'Isolates and filters product categories where the general average listing price qualifies as premium grade.',
-    correctSql: 'SELECT category, AVG(price) FROM Products GROUP BY category HAVING AVG(price) > 150;',
-    initialCode: 'SELECT category, AVG(price) FROM Products GROUP BY category HAVING ___ > 150;'
-  },
-  {
-    id: 43,
-    title: 'High-Value Customer Orders',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'Find the customer_ids whose total order amount spent in aggregate across all orders is strictly greater than 500.',
-    hint: 'Group by customer_id, select SUM(total_amount), and filter with HAVING SUM(total_amount) > 500.',
-    explanation: 'Calculates the total aggregate spend per customer, filtering out accounts whose lifecycle spend is $500 or less.',
-    correctSql: 'SELECT customer_id, SUM(total_amount) FROM Orders GROUP BY customer_id HAVING SUM(total_amount) > 500;',
-    initialCode: '-- Filter spenders with HAVING\n'
-  },
-  {
-    id: 44,
-    title: 'High-Cost Departments',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'List department_ids where the total salary expenditure of all their employees combined is strictly greater than 150,000.',
-    hint: 'Group Employees by department_id, summing salaries, and filter with HAVING SUM(salary) > 150000.',
-    explanation: 'Helps finance detect high-overhead groups where annual combined salary output exceeds $150,000.',
-    correctSql: 'SELECT department_id, SUM(salary) FROM Employees GROUP BY department_id HAVING SUM(salary) > 150000;',
-    initialCode: 'SELECT department_id, SUM(salary) FROM Employees GROUP BY department_id HAVING ___ > 150000;'
-  },
-  {
-    id: 45,
-    title: 'Luxury Categories Check',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'Find product categories where the highest single product price is strictly greater than 500.',
-    hint: 'Group Products by category, select category and MAX(price), and filter HAVING MAX(price) > 500.',
-    explanation: 'Queries categories to see which ones stock at least one high-tier luxury item.',
-    correctSql: 'SELECT category, MAX(price) FROM Products GROUP BY category HAVING MAX(price) > 500;',
-    initialCode: '-- Check luxury categories\n'
-  },
-  {
-    id: 46,
-    title: 'Active Hub Cities',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'Find cities with strictly more than 1 active customer. Filter the customers before grouping.',
-    hint: "Use WHERE status = 'Active', then GROUP BY city, and add HAVING COUNT(*) > 1.",
-    explanation: 'Shows how WHERE filters individual records (active status) before GROUP BY combines them, and HAVING filters the final group counts.',
-    correctSql: "SELECT city, COUNT(*) FROM Customers WHERE status = 'Active' GROUP BY city HAVING COUNT(*) > 1;",
-    initialCode: 'SELECT city, COUNT(*) FROM Customers WHERE status = \'Active\' GROUP BY city HAVING ___ > 1;'
-  },
-  {
-    id: 47,
-    title: 'High Direct-Reports Supervisors',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'Identify the manager_ids who supervise strictly more than 1 employee directly.',
-    hint: 'Group Employees by manager_id, filter WHERE manager_id IS NOT NULL, and apply HAVING COUNT(*) > 1.',
-    explanation: 'Pinpoints supervisors who have a heavy managerial load, meaning multiple direct reports.',
-    correctSql: 'SELECT manager_id, COUNT(*) FROM Employees WHERE manager_id IS NOT NULL GROUP BY manager_id HAVING COUNT(*) > 1;',
-    initialCode: '-- Find supervisors with multiple reports\n'
-  },
-  {
-    id: 48,
-    title: 'Highly Utilized Order Statuses',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'Get order statuses that have strictly more than 2 orders registered under them.',
-    hint: 'Group Orders by status and filter HAVING COUNT(*) > 2.',
-    explanation: 'Displays transaction statuses that represent the bulk of business activities.',
-    correctSql: 'SELECT status, COUNT(*) FROM Orders GROUP BY status HAVING COUNT(*) > 2;',
-    initialCode: 'SELECT status, COUNT(*) FROM Orders GROUP BY status HAVING ___ ;'
-  },
-  {
-    id: 49,
-    title: 'High-Minimum Salary Departments',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'List department_ids where the minimum employee salary within that department is strictly greater than 60,000.',
-    hint: 'Group by department_id and filter HAVING MIN(salary) > 60000.',
-    explanation: 'Locates departments that have highly specialized or well-compensated entry roles with base salaries over $60,000.',
-    correctSql: 'SELECT department_id, MIN(salary) FROM Employees GROUP BY department_id HAVING MIN(salary) > 60000;',
-    initialCode: '-- Filter minimum salary by department\n'
-  },
-  {
-    id: 50,
-    title: 'Densely Populated Status Cohorts',
-    topic: 'HAVING',
-    difficulty: 'Medium',
-    question: 'Find customer status groups that have strictly more than 5 registered customers.',
-    hint: 'Group Customers by status, selecting status and COUNT(*), and filter HAVING COUNT(*) > 5.',
-    explanation: 'Validates which customer cohorts hold majorities of the registered profile base.',
-    correctSql: 'SELECT status, COUNT(*) FROM Customers GROUP BY status HAVING COUNT(*) > 5;',
-    initialCode: 'SELECT status, COUNT(*) FROM Customers GROUP BY status HAVING ___ > 5;'
-  },
-
-  // ==========================================
-  // TOPIC 6: JOINS (51-60)
-  // ==========================================
-  {
-    id: 51,
-    title: 'Retrieve Orders with Customer Names',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: "Retrieve each order's order_id, order_date, total_amount, alongside its buyer's first_name and last_name.",
-    hint: 'Perform an INNER JOIN between Orders and Customers ON Orders.customer_id = Customers.customer_id.',
-    explanation: 'An INNER JOIN matches records from two tables based on a common key. Here, customer_id links the transactions to buyer accounts.',
-    correctSql: 'SELECT Orders.order_id, Orders.order_date, Orders.total_amount, Customers.first_name, Customers.last_name FROM Orders INNER JOIN Customers ON Orders.customer_id = Customers.customer_id;',
-    initialCode: 'SELECT O.order_id, O.order_date, O.total_amount, C.first_name, C.last_name FROM Orders O INNER JOIN Customers C ON ___ = ___ ;'
-  },
-  {
-    id: 52,
-    title: 'List Employees and Department Names',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: "Retrieve all employee first_name, last_name, job_title, and their corresponding department_name.",
-    hint: 'Join the Employees and Departments tables on department_id.',
-    explanation: 'Joins corporate staff records with department profiles to display the actual division name instead of just its ID.',
-    correctSql: 'SELECT Employees.first_name, Employees.last_name, Employees.job_title, Departments.department_name FROM Employees INNER JOIN Departments ON Employees.department_id = Departments.department_id;',
-    initialCode: 'SELECT E.first_name, E.last_name, E.job_title, D.department_name FROM Employees E INNER JOIN Departments D ON ___ ;'
-  },
-  {
-    id: 53,
-    title: 'New York Orders Search',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: "Find all order details (order_id, total_amount, order_date) placed specifically by customers who reside in 'New York'.",
-    hint: "Join Orders with Customers ON Orders.customer_id = Customers.customer_id and add a WHERE Customers.city = 'New York' filter.",
-    explanation: 'Uses a JOIN combined with a WHERE condition to filter transactions originating from a specific regional city.',
-    correctSql: "SELECT Orders.order_id, Orders.total_amount, Orders.order_date FROM Orders INNER JOIN Customers ON Orders.customer_id = Customers.customer_id WHERE Customers.city = 'New York';",
-    initialCode: '-- Select NY orders\n'
-  },
-  {
-    id: 54,
-    title: 'Fulfillment Audit (LEFT JOIN)',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: 'List all customers (first_name, last_name, email) and their order_id records. Include customers who have never placed an order.',
-    hint: 'Use a LEFT JOIN from Customers to Orders. This ensures all rows from the left table (Customers) are kept even if no matches exist on the right.',
-    explanation: 'A LEFT JOIN returns all records from the left table and matched records from the right. If there is no match, the result is NULL on the right side.',
-    correctSql: 'SELECT Customers.first_name, Customers.last_name, Customers.email, Orders.order_id FROM Customers LEFT JOIN Orders ON Customers.customer_id = Orders.customer_id;',
-    initialCode: 'SELECT C.first_name, C.last_name, C.email, O.order_id FROM Customers C LEFT JOIN Orders O ON ___ ;'
-  },
-  {
-    id: 55,
-    title: 'Manager Names (Self Join)',
-    topic: 'JOINS',
-    difficulty: 'Hard',
-    question: "Retrieve employee first_name, last_name and their manager's first_name and last_name from the Employees table.",
-    hint: 'Alias the Employees table twice (e.g., E for employee, M for manager) and join ON E.manager_id = M.employee_id.',
-    explanation: 'A self join is a regular join in which a table is joined with itself. This is useful for querying hierarchical or relational dependencies inside a single table.',
-    correctSql: 'SELECT E.first_name AS employee_first, E.last_name AS employee_last, M.first_name AS manager_first, M.last_name AS manager_last FROM Employees E INNER JOIN Employees M ON E.manager_id = M.employee_id;',
-    initialCode: 'SELECT E.first_name AS employee_first, E.last_name AS employee_last, M.first_name AS manager_first, M.last_name AS manager_last FROM Employees E INNER JOIN Employees M ON ___ ;'
-  },
-  {
-    id: 56,
-    title: 'Department Locations and Budgets',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: 'Find all employee names (first_name, last_name) alongside their department budget and department location.',
-    hint: 'Join Employees and Departments on department_id, projecting employee names, budget, and location.',
-    explanation: 'Exposes financial context of staff overhead by connecting personnel data directly with corporate regional properties.',
-    correctSql: 'SELECT Employees.first_name, Employees.last_name, Departments.budget, Departments.location FROM Employees INNER JOIN Departments ON Employees.department_id = Departments.department_id;',
-    initialCode: '-- Join staff and department details\n'
-  },
-  {
-    id: 57,
-    title: 'Department Salary Allocations',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: 'Find the total sum of employee salaries for each department_name. Output department_name and total_salary.',
-    hint: 'Join Employees and Departments on department_id, group the results by D.department_name, and select SUM(E.salary).',
-    explanation: 'Calculates active salary overhead per named department by joining and grouping datasets.',
-    correctSql: 'SELECT Departments.department_name, SUM(Employees.salary) AS total_salary FROM Departments INNER JOIN Employees ON Departments.department_id = Employees.department_id GROUP BY Departments.department_name;',
-    initialCode: 'SELECT D.department_name, SUM(E.salary) AS total_salary FROM Departments D INNER JOIN Employees E ON ___ GROUP BY ___ ;'
-  },
-  {
-    id: 58,
-    title: 'San Francisco Office Employees',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: "List first_name, last_name, and job_title of all employees who work in departments located in 'San Francisco'.",
-    hint: "Join Employees with Departments ON Employees.department_id = Departments.department_id and filter WHERE Departments.location = 'San Francisco'.",
-    explanation: 'Locates staff in specific office locations, resolving department addresses through relational joins.',
-    correctSql: "SELECT Employees.first_name, Employees.last_name, Employees.job_title FROM Employees INNER JOIN Departments ON Employees.department_id = Departments.department_id WHERE Departments.location = 'San Francisco';",
-    initialCode: '-- SF employees query\n'
-  },
-  {
-    id: 59,
-    title: 'Idle Customer Audit (LEFT JOIN and NULL Filter)',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: 'Find first_name, last_name, and email of customers who have never placed any orders.',
-    hint: 'Perform a LEFT JOIN from Customers to Orders on customer_id, and filter with a WHERE clause checking WHERE Orders.order_id IS NULL.',
-    explanation: 'Using a LEFT JOIN and filtering right-table keys for NULL isolates records on the left that have no matching records on the right.',
-    correctSql: 'SELECT Customers.first_name, Customers.last_name, Customers.email FROM Customers LEFT JOIN Orders ON Customers.customer_id = Orders.customer_id WHERE Orders.order_id IS NULL;',
-    initialCode: 'SELECT C.first_name, C.last_name, C.email FROM Customers C LEFT JOIN Orders O ON C.customer_id = O.customer_id WHERE ___ IS NULL;'
-  },
-  {
-    id: 60,
-    title: 'Completed Order Details and Location',
-    topic: 'JOINS',
-    difficulty: 'Medium',
-    question: "Get details of all 'Completed' orders, showing order_id, order_date, total_amount, alongside the customer's city.",
-    hint: "Join Orders with Customers on customer_id, filtering WHERE Orders.status = 'Completed'.",
-    explanation: 'Connects completed transactions to geographical markets to aid sales regional research.',
-    correctSql: "SELECT Orders.order_id, Orders.order_date, Orders.total_amount, Customers.city FROM Orders INNER JOIN Customers ON Orders.customer_id = Customers.customer_id WHERE Orders.status = 'Completed';",
-    initialCode: '-- Get city for completed orders\n'
-  },
-
-  // ==========================================
-  // TOPIC 7: Subqueries (61-70)
-  // ==========================================
-  {
-    id: 61,
-    title: 'Highly Compensated Employees',
-    topic: 'Subqueries',
-    difficulty: 'Medium',
-    question: 'Find first_name, last_name, and salary of employees who earn strictly more than the global average salary.',
-    hint: 'Use a subquery in the WHERE clause: WHERE salary > (SELECT AVG(salary) FROM Employees).',
-    explanation: 'A subquery is a query nested inside another query. The inner query calculates the global average salary ($94,000), which the outer query uses to filter.',
-    correctSql: 'SELECT first_name, last_name, salary FROM Employees WHERE salary > (SELECT AVG(salary) FROM Employees);',
-    initialCode: 'SELECT first_name, last_name, salary FROM Employees WHERE salary > (SELECT AVG(___) FROM Employees);'
-  },
-  {
-    id: 62,
-    title: 'Customer Purchases Check (Subquery)',
-    topic: 'Subqueries',
-    difficulty: 'Medium',
-    question: 'Find the first_name, last_name, and email of customers who have placed at least one order using an IN subquery.',
-    hint: 'Filter customers WHERE customer_id IN (SELECT customer_id FROM Orders).',
-    explanation: 'The IN operator checks if a value matches any value in a subquery list. This returns customers with associated order activity.',
-    correctSql: 'SELECT first_name, last_name, email FROM Customers WHERE customer_id IN (SELECT customer_id FROM Orders);',
-    initialCode: 'SELECT first_name, last_name, email FROM Customers WHERE customer_id IN (SELECT ___ FROM Orders);'
-  },
-  {
-    id: 63,
-    title: 'Ultra-Premium Products Check',
-    topic: 'Subqueries',
-    difficulty: 'Medium',
-    question: "Find all products with a price strictly greater than the maximum price in the 'Furniture' category.",
-    hint: "Use a subquery to find the peak price in furniture: WHERE price > (SELECT MAX(price) FROM Products WHERE category = 'Furniture').",
-    explanation: 'Computes the absolute peak price point of the furniture catalog, then finds catalog products listed higher.',
-    correctSql: "SELECT * FROM Products WHERE price > (SELECT MAX(price) FROM Products WHERE category = 'Furniture');",
-    initialCode: '-- Products higher than maximum furniture price\n'
-  },
-  {
-    id: 64,
-    title: 'Co-resident of John Doe',
-    topic: 'Subqueries',
-    difficulty: 'Medium',
-    question: "Find first_name, last_name, and city of customers who reside in the same city as John Doe (customer_id = 1). Exclude John Doe from the results.",
-    hint: "Filter where city = (SELECT city FROM Customers WHERE customer_id = 1) AND customer_id != 1.",
-    explanation: 'Dynamic query filtering: queries John Doe’s city, uses it to locate neighbors, and excludes the reference person.',
-    correctSql: 'SELECT first_name, last_name, city FROM Customers WHERE city = (SELECT city FROM Customers WHERE customer_id = 1) AND customer_id != 1;',
-    initialCode: 'SELECT first_name, last_name, city FROM Customers WHERE city = (SELECT city FROM Customers WHERE customer_id = 1) AND customer_id ___ ;'
-  },
-  {
-    id: 65,
-    title: 'Max-Budget Department Finder',
-    topic: 'Subqueries',
-    difficulty: 'Hard',
-    question: 'Find department_name, budget, and location of the department(s) with the highest budget.',
-    hint: 'Use a subquery in the WHERE clause: WHERE budget = (SELECT MAX(budget) FROM Departments).',
-    explanation: 'Extracts departments matching the maximum budget limit, dynamically handling ties if multiple departments share the peak budget.',
-    correctSql: 'SELECT department_name, budget, location FROM Departments WHERE budget = (SELECT MAX(budget) FROM Departments);',
-    initialCode: 'SELECT department_name, budget, location FROM Departments WHERE budget = (SELECT ___ FROM Departments);'
-  },
-  {
-    id: 66,
-    title: 'Above-Average Orders',
-    topic: 'Subqueries',
-    difficulty: 'Medium',
-    question: 'Retrieve order_id and total_amount for orders that are strictly above the average total amount of all orders.',
-    hint: 'Use a subquery inside the WHERE clause comparing total_amount to AVG(total_amount).',
-    explanation: 'Nested aggregate evaluation: dynamically computes the mean order total ($448.49), showing only higher-than-average checkouts.',
-    correctSql: 'SELECT order_id, total_amount FROM Orders WHERE total_amount > (SELECT AVG(total_amount) FROM Orders);',
-    initialCode: '-- Select above average orders\n'
-  },
-  {
-    id: 67,
-    title: 'Budget Electronics Alternatives',
-    topic: 'Subqueries',
-    difficulty: 'Medium',
-    question: "Find products that have a price lower than the average price of all 'Electronics' category products.",
-    hint: "Find average electronics cost first: WHERE price < (SELECT AVG(price) FROM Products WHERE category = 'Electronics').",
-    explanation: 'Filters for items that are cheaper than the average of the electronics category specifically.',
-    correctSql: "SELECT * FROM Products WHERE price < (SELECT AVG(price) FROM Products WHERE category = 'Electronics');",
-    initialCode: 'SELECT * FROM Products WHERE price < (SELECT AVG(price) FROM Products WHERE category = ___ );'
-  },
-  {
-    id: 68,
-    title: 'Second Highest Salary',
-    topic: 'Subqueries',
-    difficulty: 'Hard',
-    question: 'Find the second highest salary among all employees in the organization.',
-    hint: 'Select MAX(salary) from Employees where salary < (SELECT MAX(salary) FROM Employees).',
-    explanation: 'Classic interview question. Subquery extracts the absolute top salary ($140,000), and the outer query grabs the maximum salary that is strictly less than that peak.',
-    correctSql: 'SELECT MAX(salary) AS second_highest FROM Employees WHERE salary < (SELECT MAX(salary) FROM Employees);',
-    initialCode: 'SELECT MAX(salary) FROM Employees WHERE salary < (SELECT MAX(salary) FROM ___ );'
-  },
-  {
-    id: 69,
-    title: 'Employees in Wealthy Departments',
-    topic: 'Subqueries',
-    difficulty: 'Medium',
-    question: 'Retrieve first_name, last_name, and job_title of employees who belong to departments with an operating budget strictly greater than 400,000.',
-    hint: 'Use a subquery: WHERE department_id IN (SELECT department_id FROM Departments WHERE budget > 400000).',
-    explanation: 'Filters staff by checking if their department belongs to the high-budget subset generated by the subquery.',
-    correctSql: 'SELECT first_name, last_name, job_title FROM Employees WHERE department_id IN (SELECT department_id FROM Departments WHERE budget > 400000);',
-    initialCode: '-- Write query with subquery\n'
-  },
-  {
-    id: 70,
-    title: 'Idle Customer Profiles (Subquery)',
-    topic: 'Subqueries',
-    difficulty: 'Medium',
-    question: 'Find the first_name, last_name, and email of customers who have never placed any orders, using a NOT IN subquery.',
-    hint: 'Filter customers WHERE customer_id NOT IN (SELECT customer_id FROM Orders).',
-    explanation: 'The NOT IN operator filters out customer IDs who have corresponding orders, isolating completely idle customer accounts.',
-    correctSql: 'SELECT first_name, last_name, email FROM Customers WHERE customer_id NOT IN (SELECT customer_id FROM Orders);',
-    initialCode: 'SELECT first_name, last_name, email FROM Customers WHERE customer_id NOT IN (SELECT ___ FROM Orders);'
-  },
-
-  // ==========================================
-  // TOPIC 8: Views (71-80)
-  // ==========================================
-  {
-    id: 71,
-    title: 'Create Active Customers View',
-    topic: 'Views',
-    difficulty: 'Medium',
-    question: "Create a database VIEW named 'ActiveCustomers' that projects all columns of customers whose status is 'Active'.",
-    hint: "Use CREATE VIEW ActiveCustomers AS followed by the SELECT query: SELECT * FROM Customers WHERE status = 'Active'.",
-    explanation: 'A VIEW is a virtual table based on the result-set of an SQL statement. It simplifies data access and encapsulates filtering logic.',
-    correctSql: "CREATE VIEW ActiveCustomers AS SELECT * FROM Customers WHERE status = 'Active';",
-    initialCode: 'CREATE VIEW ActiveCustomers AS SELECT * FROM Customers WHERE ___ = \'Active\';'
-  },
-  {
-    id: 72,
-    title: 'Create High Value Orders View',
-    topic: 'Views',
-    difficulty: 'Medium',
-    question: "Create a database VIEW named 'HighValueOrders' that contains orders with a total_amount strictly greater than 500.",
-    hint: 'Use CREATE VIEW HighValueOrders AS SELECT * FROM Orders WHERE total_amount > 500.',
-    explanation: 'Creates a reusable schema-level virtual table that abstracts transactions filtering, focusing on high-revenue orders.',
-    correctSql: 'CREATE VIEW HighValueOrders AS SELECT * FROM Orders WHERE total_amount > 500;',
-    initialCode: 'CREATE VIEW HighValueOrders AS ___ ;'
-  },
-  {
-    id: 73,
-    title: 'Staffing Directory View',
-    topic: 'Views',
-    difficulty: 'Hard',
-    question: "Create a database VIEW named 'EmployeeDepartments' that joins Employees and Departments to show employee_id, first_name, last_name, job_title, and department_name.",
-    hint: 'Join Employees and Departments, and prefix the statement with CREATE VIEW EmployeeDepartments AS.',
-    explanation: 'Encapsulates a relational join into a virtual entity, allowing developers to query flat directories instead of writing joins repeatedly.',
-    correctSql: 'CREATE VIEW EmployeeDepartments AS SELECT Employees.employee_id, Employees.first_name, Employees.last_name, Employees.job_title, Departments.department_name FROM Employees INNER JOIN Departments ON Employees.department_id = Departments.department_id;',
-    initialCode: 'CREATE VIEW EmployeeDepartments AS SELECT ___ FROM Employees INNER JOIN Departments ON ___ ;'
-  },
-  {
-    id: 74,
-    title: 'Create Electronics Inventory View',
-    topic: 'Views',
-    difficulty: 'Medium',
-    question: "Create a database VIEW named 'ElectronicsInventory' that selects all product columns for items belonging to the 'Electronics' category.",
-    hint: "Use CREATE VIEW ElectronicsInventory AS SELECT * FROM Products WHERE category = 'Electronics'.",
-    explanation: 'Exposes category-specific inventory dimensions, shielding client operations from other inventory sectors.',
-    correctSql: "CREATE VIEW ElectronicsInventory AS SELECT * FROM Products WHERE category = 'Electronics';",
-    initialCode: '-- Create electronics view\n'
-  },
-  {
-    id: 75,
-    title: 'Customer Order Count Summary View',
-    topic: 'Views',
-    difficulty: 'Hard',
-    question: "Create a database VIEW named 'CustomerOrderSummary' showing customer_id, first_name, last_name, and a count of their orders as 'order_count'.",
-    hint: 'Perform a LEFT JOIN from Customers to Orders, group by C.customer_id, C.first_name, C.last_name, and aggregate COUNT(O.order_id) AS order_count.',
-    explanation: 'Aggregates statistics into a virtual view, streamlining customer metrics lookup.',
-    correctSql: 'CREATE VIEW CustomerOrderSummary AS SELECT Customers.customer_id, Customers.first_name, Customers.last_name, COUNT(Orders.order_id) AS order_count FROM Customers LEFT JOIN Orders ON Customers.customer_id = Orders.customer_id GROUP BY Customers.customer_id, Customers.first_name, Customers.last_name;',
-    initialCode: 'CREATE VIEW CustomerOrderSummary AS SELECT C.customer_id, C.first_name, C.last_name, COUNT(O.order_id) AS order_count FROM Customers C LEFT JOIN Orders O ON C.customer_id = O.customer_id GROUP BY ___ ;'
-  },
-  {
-    id: 76,
-    title: 'Drop View Statement',
-    topic: 'Views',
-    difficulty: 'Easy',
-    question: "Drop the VIEW named 'ActiveCustomers' if it currently exists in the schema.",
-    hint: 'Use the statement: DROP VIEW IF EXISTS ActiveCustomers;.',
-    explanation: 'The DROP VIEW statement removes a virtual view definition from the schema safely without affecting physical records.',
-    correctSql: 'DROP VIEW IF EXISTS ActiveCustomers;',
-    initialCode: 'DROP VIEW ___ ActiveCustomers;'
-  },
-  {
-    id: 77,
-    title: 'Query View Data',
-    topic: 'Views',
-    difficulty: 'Easy',
-    question: "Query all columns and records from the view named 'EmployeeDepartments'.",
-    hint: 'Treat the view exactly like a normal table: SELECT * FROM EmployeeDepartments;.',
-    explanation: 'Once a view is created, it can be queried using standard SELECT statements just like physical database tables.',
-    correctSql: 'SELECT * FROM EmployeeDepartments;',
-    initialCode: 'SELECT * FROM ___ ;'
-  },
-  {
-    id: 78,
-    title: 'Create Boston Customers View',
-    topic: 'Views',
-    difficulty: 'Medium',
-    question: "Create a database VIEW named 'BostonCustomers' displaying customers residing in 'Boston'.",
-    hint: "Use CREATE VIEW BostonCustomers AS SELECT * FROM Customers WHERE city = 'Boston'.",
-    explanation: 'Encapsulates demographic filters for localized customer groups.',
-    correctSql: "CREATE VIEW BostonCustomers AS SELECT * FROM Customers WHERE city = 'Boston';",
-    initialCode: '-- Create Boston customers view\n'
-  },
-  {
-    id: 79,
-    title: 'Create Highly Paid Employees View',
-    topic: 'Views',
-    difficulty: 'Medium',
-    question: "Create a database VIEW named 'HighlyPaidEmployees' containing details of employees with salary strictly greater than 100,000.",
-    hint: 'Use CREATE VIEW HighlyPaidEmployees AS SELECT * FROM Employees WHERE salary > 100000.',
-    explanation: 'Saves filter parameters for high compensation brackets into a virtual table.',
-    correctSql: 'CREATE VIEW HighlyPaidEmployees AS SELECT * FROM Employees WHERE salary > 100000;',
-    initialCode: 'CREATE VIEW HighlyPaidEmployees AS SELECT * FROM Employees WHERE ___ > 100000;'
-  },
-  {
-    id: 80,
-    title: 'Create Regional Department Budgets View',
-    topic: 'Views',
-    difficulty: 'Hard',
-    question: "Create a database VIEW named 'RegionalBudgets' that displays each location alongside the sum of budgets in that location as 'total_budget'.",
-    hint: 'Use CREATE VIEW RegionalBudgets AS SELECT location, SUM(budget) AS total_budget FROM Departments GROUP BY location.',
-    explanation: 'Exposes financial regional budgets without sharing internal granular department details.',
-    correctSql: 'CREATE VIEW RegionalBudgets AS SELECT location, SUM(budget) AS total_budget FROM Departments GROUP BY location;',
-    initialCode: '-- Create regional budgets view\n'
-  },
-
-  // ==========================================
-  // TOPIC 9: Stored Procedures (81-90)
-  // ==========================================
-  {
-    id: 81,
-    title: 'Create Get All Customers Stored Procedure',
-    topic: 'Stored Procedures',
-    difficulty: 'Medium',
-    question: "Create a stored procedure named 'GetAllCustomers' that executes a SELECT * FROM Customers statement.",
-    hint: 'Use CREATE PROCEDURE GetAllCustomers() BEGIN SELECT * FROM Customers; END;',
-    explanation: 'A stored procedure is a prepared SQL code block that you can save and reuse. It acts as an executable function inside the database server.',
-    correctSql: 'CREATE PROCEDURE GetAllCustomers() BEGIN SELECT * FROM Customers; END;',
-    initialCode: 'CREATE PROCEDURE GetAllCustomers() BEGIN ___ ; END;'
-  },
-  {
-    id: 82,
-    title: 'Stored Procedure with Parameter',
-    topic: 'Stored Procedures',
-    difficulty: 'Hard',
-    question: "Create a stored procedure named 'GetProductsByCategory' that accepts an input VARCHAR(50) parameter named 'cat_name' and returns matching products.",
-    hint: 'Use CREATE PROCEDURE GetProductsByCategory(IN cat_name VARCHAR(50)) BEGIN SELECT * FROM Products WHERE category = cat_name; END;.',
-    explanation: 'Procedures can accept parameters (IN) to customize actions. Here, cat_name allows dynamically filtering inventory queries.',
-    correctSql: 'CREATE PROCEDURE GetProductsByCategory(IN cat_name VARCHAR(50)) BEGIN SELECT * FROM Products WHERE category = cat_name; END;',
-    initialCode: 'CREATE PROCEDURE GetProductsByCategory(IN cat_name VARCHAR(50)) BEGIN SELECT * FROM Products WHERE category = ___ ; END;'
-  },
-  {
-    id: 83,
-    title: 'Procedure for Salary Updates',
-    topic: 'Stored Procedures',
-    difficulty: 'Hard',
-    question: 'Create a stored procedure named `UpdateEmployeeSalary` that takes an INT parameter `emp_id` and an INT parameter `new_salary`, and updates the matching employee record.',
-    hint: 'Use UPDATE Employees SET salary = new_salary WHERE employee_id = emp_id inside the BEGIN/END block.',
-    explanation: 'Demonstrates a stored procedure performing a transactional UPDATE write, centralizing the authorization logic for compensation adjustments.',
-    correctSql: 'CREATE PROCEDURE UpdateEmployeeSalary(IN emp_id INT, IN new_salary INT) BEGIN UPDATE Employees SET salary = new_salary WHERE employee_id = emp_id; END;',
-    initialCode: 'CREATE PROCEDURE UpdateEmployeeSalary(IN emp_id INT, IN new_salary INT) BEGIN UPDATE Employees SET salary = ___ WHERE ___ = ___ ; END;'
-  },
-  {
-    id: 84,
-    title: 'Procedure for Customer Spend Aggregation',
-    topic: 'Stored Procedures',
-    difficulty: 'Hard',
-    question: 'Create a stored procedure `GetCustomerOrderTotal` that takes an INT parameter `cust_id` and outputs the sum of order totals as a SELECT result.',
-    hint: 'Select SUM(total_amount) from Orders where customer_id = cust_id inside the BEGIN/END block.',
-    explanation: 'Uses a procedural macro to fetch aggregated business figures for a specific target client.',
-    correctSql: 'CREATE PROCEDURE GetCustomerOrderTotal(IN cust_id INT) BEGIN SELECT SUM(total_amount) FROM Orders WHERE customer_id = cust_id; END;',
-    initialCode: '-- Create procedural query\n'
-  },
-  {
-    id: 85,
-    title: 'Procedure to Clean Inactive Profiles',
-    topic: 'Stored Procedures',
-    difficulty: 'Hard',
-    question: "Create a stored procedure `DeleteInactiveCustomers` that deletes customers whose status is 'Inactive'.",
-    hint: "Use DELETE FROM Customers WHERE status = 'Inactive' inside the procedure BEGIN/END block.",
-    explanation: 'Exposes database maintenance routines as a unified macro operation.',
-    correctSql: "CREATE PROCEDURE DeleteInactiveCustomers() BEGIN DELETE FROM Customers WHERE status = 'Inactive'; END;",
-    initialCode: 'CREATE PROCEDURE DeleteInactiveCustomers() BEGIN ___ ; END;'
-  },
-  {
-    id: 86,
-    title: 'Procedure for Employee Headcount',
-    topic: 'Stored Procedures',
-    difficulty: 'Hard',
-    question: "Create a stored procedure `GetEmployeeCountByDept` that accepts an INT parameter `dept_id` and returns the COUNT of matching employees.",
-    hint: 'Query SELECT COUNT(*) FROM Employees WHERE department_id = dept_id inside BEGIN/END.',
-    explanation: 'Encapsulates counting logic, safeguarding physical tables under an execution procedure.',
-    correctSql: 'CREATE PROCEDURE GetEmployeeCountByDept(IN dept_id INT) BEGIN SELECT COUNT(*) FROM Employees WHERE department_id = dept_id; END;',
-    initialCode: '-- Create procedure with IN dept_id\n'
-  },
-  {
-    id: 87,
-    title: 'Drop Stored Procedure',
-    topic: 'Stored Procedures',
-    difficulty: 'Easy',
-    question: "Drop the stored procedure named 'GetAllCustomers' if it currently exists.",
-    hint: 'Use the statement: DROP PROCEDURE IF EXISTS GetAllCustomers;.',
-    explanation: 'Safely removes stored procedure configurations from database metadata catalogues.',
-    correctSql: 'DROP PROCEDURE IF EXISTS GetAllCustomers;',
-    initialCode: 'DROP PROCEDURE ___ GetAllCustomers;'
-  },
-  {
-    id: 88,
-    title: 'Procedure for High Stock Filtering',
-    topic: 'Stored Procedures',
-    difficulty: 'Hard',
-    question: 'Create a stored procedure `GetProductsInStock` that returns all products with stock strictly above an INT parameter threshold `min_stock`.',
-    hint: 'Query Products table filtering with stock_quantity > min_stock inside BEGIN/END.',
-    explanation: 'Aids operations manager with dynamic stock threshold evaluations.',
-    correctSql: 'CREATE PROCEDURE GetProductsInStock(IN min_stock INT) BEGIN SELECT * FROM Products WHERE stock_quantity > min_stock; END;',
-    initialCode: 'CREATE PROCEDURE GetProductsInStock(IN min_stock INT) BEGIN ___ ; END;'
-  },
-  {
-    id: 89,
-    title: 'Procedure for Department Raise',
-    topic: 'Stored Procedures',
-    difficulty: 'Hard',
-    question: 'Create a stored procedure `GiveRaiseToDepartment` that increases the salary of all employees in department_id `dept_id` by a decimal percentage parameter `multiplier`.',
-    hint: 'Inside BEGIN/END, execute: UPDATE Employees SET salary = salary * multiplier WHERE department_id = dept_id;.',
-    explanation: 'Multi-row update procedure implementing department compensation changes.',
-    correctSql: 'CREATE PROCEDURE GiveRaiseToDepartment(IN dept_id INT, IN multiplier DECIMAL(3,2)) BEGIN UPDATE Employees SET salary = salary * multiplier WHERE department_id = dept_id; END;',
-    initialCode: '-- Give salary raise procedure\n'
-  },
-  {
-    id: 90,
-    title: 'Procedure for Successful Purchases',
-    topic: 'Stored Procedures',
-    difficulty: 'Medium',
-    question: "Create a stored procedure `GetCompletedOrders` that retrieves all order records where status is 'Completed'.",
-    hint: "Use CREATE PROCEDURE GetCompletedOrders() BEGIN SELECT * FROM Orders WHERE status = 'Completed'; END;",
-    explanation: 'Encapsulates completed transaction retrievals into a reusable routine.',
-    correctSql: "CREATE PROCEDURE GetCompletedOrders() BEGIN SELECT * FROM Orders WHERE status = 'Completed'; END;",
-    initialCode: 'CREATE PROCEDURE GetCompletedOrders() ___ ;'
-  },
-
-  // ==========================================
-  // TOPIC 10: Triggers (91-100)
-  // ==========================================
-  {
-    id: 91,
-    title: 'Create After Customer Insert Trigger',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: "Create an AFTER INSERT trigger named 'AfterCustomerInsert' on the Customers table that logs insertion (for our scenario, it can execute an audit insert or be a standard trigger declaration).",
-    hint: 'Use CREATE TRIGGER AfterCustomerInsert AFTER INSERT ON Customers FOR EACH ROW BEGIN ... END (or equivalent syntax).',
-    explanation: 'A trigger is a database object that automatically executes in response to certain events on a particular table, such as INSERT, UPDATE, or DELETE.',
-    correctSql: 'CREATE TRIGGER AfterCustomerInsert AFTER INSERT ON Customers FOR EACH ROW BEGIN INSERT INTO AuditLogs(event) VALUES(\'New Customer\'); END;',
-    initialCode: 'CREATE TRIGGER AfterCustomerInsert AFTER INSERT ON Customers FOR EACH ROW BEGIN ___ ; END;'
-  },
-  {
-    id: 92,
-    title: 'Before Update Validation Trigger',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: "Create a BEFORE UPDATE trigger named 'ValidateProductPrice' on the Products table that checks if NEW.price is negative, and if so, sets it to 0.00.",
-    hint: 'Use BEFORE UPDATE ON Products FOR EACH ROW BEGIN IF NEW.price < 0 THEN SET NEW.price = 0; END IF; END;.',
-    explanation: 'BEFORE triggers can inspect and modify data values BEFORE they are committed to the disk, which is vital for enforcing business constraints.',
-    correctSql: 'CREATE TRIGGER ValidateProductPrice BEFORE UPDATE ON Products FOR EACH ROW BEGIN IF NEW.price < 0 THEN SET NEW.price = 0; END IF; END;',
-    initialCode: 'CREATE TRIGGER ValidateProductPrice BEFORE UPDATE ON Products FOR EACH ROW BEGIN IF NEW.price < 0 THEN SET NEW.price = ___ ; END IF; END;'
-  },
-  {
-    id: 93,
-    title: 'After Order Deletion Audit Trigger',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: "Create an AFTER DELETE trigger on the Orders table named 'AfterOrderDelete' that writes an audit logging entry for each removed order row.",
-    hint: "Trigger AFTER DELETE ON Orders FOR EACH ROW BEGIN INSERT INTO AuditLogs(event) VALUES('Order Deleted'); END;.",
-    explanation: 'Fires immediately after orders are deleted, making sure removals are recorded in an audit trail.',
-    correctSql: 'CREATE TRIGGER AfterOrderDelete AFTER DELETE ON Orders FOR EACH ROW BEGIN INSERT INTO AuditLogs(event) VALUES(\'Order Deleted\'); END;',
-    initialCode: 'CREATE TRIGGER AfterOrderDelete AFTER DELETE ON Orders FOR EACH ROW BEGIN ___ ; END;'
-  },
-  {
-    id: 94,
-    title: 'Default Join Date Trigger',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: "Create a BEFORE INSERT trigger named 'UpdateJoinDate' on the Customers table that sets NEW.join_date to CURRENT_DATE if it is inserted as NULL.",
-    hint: 'Check IF NEW.join_date IS NULL THEN SET NEW.join_date = CURRENT_DATE; END IF;.',
-    explanation: 'Ensures data completeness by automatically filling in timestamps if omitted during registrations.',
-    correctSql: 'CREATE TRIGGER UpdateJoinDate BEFORE INSERT ON Customers FOR EACH ROW BEGIN IF NEW.join_date IS NULL THEN SET NEW.join_date = CURRENT_DATE; END IF; END;',
-    initialCode: '-- Default timestamp trigger\n'
-  },
-  {
-    id: 95,
-    title: 'Salary Change Audit Trigger',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: 'Create a BEFORE UPDATE trigger named `LogSalaryChange` on the Employees table that inserts a record into SalaryAudit when salary changes.',
-    hint: "Trigger BEFORE UPDATE ON Employees FOR EACH ROW BEGIN IF OLD.salary != NEW.salary THEN INSERT INTO AuditLogs(event) VALUES('Salary Change'); END IF; END;",
-    explanation: 'Tracks adjustments to compensation, creating transaction logs whenever compensation is modified.',
-    correctSql: 'CREATE TRIGGER LogSalaryChange BEFORE UPDATE ON Employees FOR EACH ROW BEGIN IF OLD.salary != NEW.salary THEN INSERT INTO AuditLogs(event) VALUES(\'Salary Change\'); END IF; END;',
-    initialCode: 'CREATE TRIGGER LogSalaryChange BEFORE UPDATE ON Employees FOR EACH ROW BEGIN IF OLD.salary != NEW.salary THEN ___ ; END IF; END;'
-  },
-  {
-    id: 96,
-    title: 'Drop Trigger Statement',
-    topic: 'Triggers',
-    difficulty: 'Easy',
-    question: "Drop the trigger named 'ValidateProductPrice' if it exists on the Products table.",
-    hint: 'Use the statement: DROP TRIGGER IF EXISTS ValidateProductPrice;.',
-    explanation: 'The DROP TRIGGER statement safely deletes operational automation rules from the database catalog.',
-    correctSql: 'DROP TRIGGER IF EXISTS ValidateProductPrice;',
-    initialCode: 'DROP TRIGGER ___ ValidateProductPrice;'
-  },
-  {
-    id: 97,
-    title: 'Email Format Sanitizer Trigger',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: "Create a BEFORE INSERT trigger named 'EnsureValidEmail' on the Customers table that aborts or logs an error if the email does not contain the '@' character.",
-    hint: "Check IF NEW.email NOT LIKE '%@%' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid Email'; END IF;.",
-    explanation: 'Blocks invalid email configurations at the database tier using the SIGNAL SQLSTATE error handling mechanism.',
-    correctSql: 'CREATE TRIGGER EnsureValidEmail BEFORE INSERT ON Customers FOR EACH ROW BEGIN IF NEW.email NOT LIKE \'%@%\' THEN SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \'Invalid Email\'; END IF; END;',
-    initialCode: 'CREATE TRIGGER EnsureValidEmail BEFORE INSERT ON Customers FOR EACH ROW BEGIN IF NEW.email NOT LIKE \'%@%\' THEN ___ ; END IF; END;'
-  },
-  {
-    id: 98,
-    title: 'Trigger for High Value Order Warning',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: 'Create an AFTER UPDATE trigger on the Orders table named `FlagHighAmount` that logs if NEW.total_amount exceeds 10,000.',
-    hint: "Check IF NEW.total_amount > 10000 THEN INSERT INTO AuditLogs(event) VALUES('High Value Order'); END IF;.",
-    explanation: 'Alerts financial operations automatically when single transaction limits are crossed.',
-    correctSql: 'CREATE TRIGGER FlagHighAmount AFTER UPDATE ON Orders FOR EACH ROW BEGIN IF NEW.total_amount > 10000 THEN INSERT INTO AuditLogs(event) VALUES(\'High Value Order\'); END IF; END;',
-    initialCode: '-- Flag high transactions trigger\n'
-  },
-  {
-    id: 99,
-    title: 'Corporate Integrity Safeguard Trigger',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: 'Create a BEFORE DELETE trigger on the Departments table named `PreventDepartmentDelete` that raises an error if an attempt is made to delete a department.',
-    hint: "Execute SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot Delete Department'; inside BEGIN/END.",
-    explanation: 'Shields structural organization profiles from accidental deletion by database administrators.',
-    correctSql: 'CREATE TRIGGER PreventDepartmentDelete BEFORE DELETE ON Departments FOR EACH ROW BEGIN SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \'Cannot Delete Department\'; END;',
-    initialCode: 'CREATE TRIGGER PreventDepartmentDelete BEFORE DELETE ON Departments FOR EACH ROW BEGIN ___ ; END;'
-  },
-  {
-    id: 100,
-    title: 'Default Customer Status Trigger',
-    topic: 'Triggers',
-    difficulty: 'Hard',
-    question: "Create a BEFORE INSERT trigger named 'SetDefaultStatus' on the Customers table that forces the status of a newly inserted customer to 'Active' if it is inserted as NULL.",
-    hint: 'Check IF NEW.status IS NULL THEN SET NEW.status = \'Active\'; END IF;.',
-    explanation: 'Safeguards customer database states by defaulting new accounts to an active state.',
-    correctSql: 'CREATE TRIGGER SetDefaultStatus BEFORE INSERT ON Customers FOR EACH ROW BEGIN IF NEW.status IS NULL THEN SET NEW.status = \'Active\'; END IF; END;',
-    initialCode: 'CREATE TRIGGER SetDefaultStatus BEFORE INSERT ON Customers FOR EACH ROW BEGIN IF NEW.status IS NULL THEN SET NEW.status = ___ ; END IF; END;'
+// ============================================================================
+// CORE SQL QUESTIONS DATA (WHERE, ORDER BY, GROUP BY - 3 Easy, 3 Medium, 3 Hard each)
+// ============================================================================
+export const SQL_QUESTIONS: SQLQuestion[] = [
+  {
+    "id": "q_where_easy_1",
+    "topic": "WHERE",
+    "difficulty": "Easy",
+    "marks": 10,
+    "question": "Find all products with a Price strictly greater than 100.",
+    "expectedSQL": "SELECT * FROM Product WHERE Price > 100;",
+    "expectedOutput": [
+      {
+        "ProductID": 2,
+        "ProductName": "Smartphone X1",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 799,
+        "Stock": 45
+      },
+      {
+        "ProductID": 3,
+        "ProductName": "Slim-Fit Bomber Jacket",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 120.5,
+        "Stock": 65
+      },
+      {
+        "ProductID": 5,
+        "ProductName": "Cyclonic Robotic Vacuum",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 349.99,
+        "Stock": 35
+      },
+      {
+        "ProductID": 6,
+        "ProductName": "Espresso Machine 15-Bar",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 199,
+        "Stock": 50
+      },
+      {
+        "ProductID": 12,
+        "ProductName": "Adjustable Dumbbells Set",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 219.99,
+        "Stock": 20
+      },
+      {
+        "ProductID": 13,
+        "ProductName": "4K Ultra HD Smart TV",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 549.99,
+        "Stock": 30
+      },
+      {
+        "ProductID": 18,
+        "ProductName": "Waterproof Winter Parka",
+        "CategoryID": 2,
+        "SupplierID": 19,
+        "Price": 159.99,
+        "Stock": 40
+      },
+      {
+        "ProductID": 29,
+        "ProductName": "Adult Mountain Bicycle 21-Speed",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 329.99,
+        "Stock": 15
+      },
+      {
+        "ProductID": 31,
+        "ProductName": "Noise Cancelling Earbuds",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 129.99,
+        "Stock": 90
+      },
+      {
+        "ProductID": 32,
+        "ProductName": "Smart Sports Watch GPS",
+        "CategoryID": 1,
+        "SupplierID": 20,
+        "Price": 189.99,
+        "Stock": 55
+      },
+      {
+        "ProductID": 35,
+        "ProductName": "Air Purifier HEPA Filter",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 119.99,
+        "Stock": 40
+      },
+      {
+        "ProductID": 45,
+        "ProductName": "Automatic Bread Maker Machine",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 149.99,
+        "Stock": 25
+      }
+    ],
+    "hint": "Use the > operator on the Price column."
+  },
+  {
+    "id": "q_where_easy_2",
+    "topic": "WHERE",
+    "difficulty": "Easy",
+    "marks": 10,
+    "question": "Find all customers who live in the city of 'Chicago'.",
+    "expectedSQL": "SELECT * FROM Customer WHERE City = 'Chicago';",
+    "expectedOutput": [
+      {
+        "CustomerID": 5,
+        "CustomerName": "Evan Wright",
+        "City": "Chicago"
+      },
+      {
+        "CustomerID": 6,
+        "CustomerName": "Fiona Gallagher",
+        "City": "Chicago"
+      },
+      {
+        "CustomerID": 42,
+        "CustomerName": "Kitty Pryde",
+        "City": "Chicago"
+      }
+    ],
+    "hint": "Filter using City = 'Chicago'."
+  },
+  {
+    "id": "q_where_easy_3",
+    "topic": "WHERE",
+    "difficulty": "Easy",
+    "marks": 10,
+    "question": "Find all suppliers who are located in the city of 'San Francisco'.",
+    "expectedSQL": "SELECT * FROM Supplier WHERE City = 'San Francisco';",
+    "expectedOutput": [
+      {
+        "SupplierID": 1,
+        "SupplierName": "Apex Electronics Co.",
+        "City": "San Francisco"
+      }
+    ],
+    "hint": "Filter using City = 'San Francisco'."
+  },
+  {
+    "id": "q_where_medium_1",
+    "topic": "WHERE",
+    "difficulty": "Medium",
+    "marks": 20,
+    "question": "Retrieve the names, prices, and stock levels of all products in CategoryID 1 with a Stock level of less than 100.",
+    "expectedSQL": "SELECT ProductName, Price, Stock FROM Product WHERE CategoryID = 1 AND Stock < 100;",
+    "expectedOutput": [
+      {
+        "ProductName": "Smartphone X1",
+        "Price": 799,
+        "Stock": 45
+      },
+      {
+        "ProductName": "4K Ultra HD Smart TV",
+        "Price": 549.99,
+        "Stock": 30
+      },
+      {
+        "ProductName": "Mechanical Gaming Keyboard",
+        "Price": 79.99,
+        "Stock": 85
+      },
+      {
+        "ProductName": "Noise Cancelling Earbuds",
+        "Price": 129.99,
+        "Stock": 90
+      },
+      {
+        "ProductName": "Smart Sports Watch GPS",
+        "Price": 189.99,
+        "Stock": 55
+      }
+    ],
+    "hint": "Use SELECT ProductName, Price, Stock and combine CategoryID = 1 and Stock < 100 with AND."
+  },
+  {
+    "id": "q_where_medium_2",
+    "topic": "WHERE",
+    "difficulty": "Medium",
+    "marks": 20,
+    "question": "Retrieve all records from the OrderDetails table where the Quantity purchased is between 2 and 5 (inclusive).",
+    "expectedSQL": "SELECT * FROM OrderDetails WHERE Quantity BETWEEN 2 AND 5;",
+    "expectedOutput": [
+      {
+        "OrderID": 1001,
+        "ProductID": 1,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1002,
+        "ProductID": 4,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1003,
+        "ProductID": 5,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1004,
+        "ProductID": 7,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1004,
+        "ProductID": 8,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1005,
+        "ProductID": 10,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1007,
+        "ProductID": 13,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1007,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1009,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1010,
+        "ProductID": 19,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1010,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1012,
+        "ProductID": 23,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1012,
+        "ProductID": 24,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1013,
+        "ProductID": 26,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1014,
+        "ProductID": 27,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1015,
+        "ProductID": 30,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1016,
+        "ProductID": 31,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1017,
+        "ProductID": 34,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1018,
+        "ProductID": 35,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1019,
+        "ProductID": 37,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1019,
+        "ProductID": 38,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1020,
+        "ProductID": 40,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1021,
+        "ProductID": 41,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1022,
+        "ProductID": 43,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1022,
+        "ProductID": 44,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1023,
+        "ProductID": 46,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1024,
+        "ProductID": 48,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1025,
+        "ProductID": 49,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1025,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1026,
+        "ProductID": 1,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1027,
+        "ProductID": 5,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1027,
+        "ProductID": 7,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1028,
+        "ProductID": 11,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1030,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1030,
+        "ProductID": 19,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1031,
+        "ProductID": 23,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1032,
+        "ProductID": 25,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1033,
+        "ProductID": 31,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1034,
+        "ProductID": 33,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1035,
+        "ProductID": 37,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1035,
+        "ProductID": 39,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1036,
+        "ProductID": 43,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1038,
+        "ProductID": 49,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1038,
+        "ProductID": 2,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1039,
+        "ProductID": 6,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1040,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1041,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1043,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1043,
+        "ProductID": 22,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1044,
+        "ProductID": 26,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1045,
+        "ProductID": 28,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1046,
+        "ProductID": 34,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1047,
+        "ProductID": 36,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1048,
+        "ProductID": 42,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1049,
+        "ProductID": 44,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1050,
+        "ProductID": 48,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1050,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1051,
+        "ProductID": 4,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1052,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1054,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1054,
+        "ProductID": 16,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1055,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1056,
+        "ProductID": 22,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1057,
+        "ProductID": 26,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1058,
+        "ProductID": 32,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1059,
+        "ProductID": 34,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1060,
+        "ProductID": 40,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1061,
+        "ProductID": 42,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1062,
+        "ProductID": 46,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1062,
+        "ProductID": 48,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1063,
+        "ProductID": 1,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1064,
+        "ProductID": 3,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1065,
+        "ProductID": 9,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1066,
+        "ProductID": 11,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1067,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1068,
+        "ProductID": 19,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1069,
+        "ProductID": 25,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1070,
+        "ProductID": 27,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1071,
+        "ProductID": 33,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1072,
+        "ProductID": 35,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1073,
+        "ProductID": 41,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1074,
+        "ProductID": 43,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1075,
+        "ProductID": 49,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1076,
+        "ProductID": 2,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1077,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1077,
+        "ProductID": 11,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1078,
+        "ProductID": 17,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1080,
+        "ProductID": 26,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1080,
+        "ProductID": 29,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1081,
+        "ProductID": 35,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1082,
+        "ProductID": 38,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1083,
+        "ProductID": 47,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1084,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1085,
+        "ProductID": 7,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1086,
+        "ProductID": 10,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1087,
+        "ProductID": 16,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1087,
+        "ProductID": 19,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1088,
+        "ProductID": 25,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1089,
+        "ProductID": 28,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1090,
+        "ProductID": 37,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1091,
+        "ProductID": 40,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1092,
+        "ProductID": 49,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1093,
+        "ProductID": 3,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1094,
+        "ProductID": 12,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1095,
+        "ProductID": 15,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1096,
+        "ProductID": 21,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1096,
+        "ProductID": 24,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1097,
+        "ProductID": 30,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1098,
+        "ProductID": 33,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1099,
+        "ProductID": 42,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1100,
+        "ProductID": 45,
+        "Quantity": 2
+      }
+    ],
+    "hint": "Use the BETWEEN AND operator on the Quantity column."
+  },
+  {
+    "id": "q_where_medium_3",
+    "topic": "WHERE",
+    "difficulty": "Medium",
+    "marks": 20,
+    "question": "Retrieve all customers whose names start with the letter 'A' or 'B'.",
+    "expectedSQL": "SELECT * FROM Customer WHERE CustomerName LIKE 'A%' OR CustomerName LIKE 'B%';",
+    "expectedOutput": [
+      {
+        "CustomerID": 1,
+        "CustomerName": "Alice Smith",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 2,
+        "CustomerName": "Bob Johnson",
+        "City": "San Francisco"
+      },
+      {
+        "CustomerID": 21,
+        "CustomerName": "Bruce Wayne",
+        "City": "Gotham"
+      },
+      {
+        "CustomerID": 23,
+        "CustomerName": "Barry Allen",
+        "City": "Central City"
+      },
+      {
+        "CustomerID": 25,
+        "CustomerName": "Arthur Curry",
+        "City": "Amity Cove"
+      },
+      {
+        "CustomerID": 38,
+        "CustomerName": "Bobby Drake",
+        "City": "Miami"
+      },
+      {
+        "CustomerID": 44,
+        "CustomerName": "Anna Marie",
+        "City": "Caldecott"
+      },
+      {
+        "CustomerID": 50,
+        "CustomerName": "Ben Grimm",
+        "City": "Brooklyn"
+      }
+    ],
+    "hint": "Use LIKE with 'A%' and 'B%' and combine them with OR."
+  },
+  {
+    "id": "q_where_hard_1",
+    "topic": "WHERE",
+    "difficulty": "Hard",
+    "marks": 30,
+    "question": "Retrieve all products belonging to CategoryID 2 or 3, with a Price greater than 50, and Stock greater than 10.",
+    "expectedSQL": "SELECT * FROM Product WHERE (CategoryID = 2 OR CategoryID = 3) AND Price > 50 AND Stock > 10;",
+    "expectedOutput": [
+      {
+        "ProductID": 3,
+        "ProductName": "Slim-Fit Bomber Jacket",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 120.5,
+        "Stock": 65
+      },
+      {
+        "ProductID": 4,
+        "ProductName": "Organic Linen Summer Dress",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 55,
+        "Stock": 110
+      },
+      {
+        "ProductID": 5,
+        "ProductName": "Cyclonic Robotic Vacuum",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 349.99,
+        "Stock": 35
+      },
+      {
+        "ProductID": 6,
+        "ProductName": "Espresso Machine 15-Bar",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 199,
+        "Stock": 50
+      },
+      {
+        "ProductID": 18,
+        "ProductName": "Waterproof Winter Parka",
+        "CategoryID": 2,
+        "SupplierID": 19,
+        "Price": 159.99,
+        "Stock": 40
+      },
+      {
+        "ProductID": 33,
+        "ProductName": "Leather Casual Loafers",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 85,
+        "Stock": 70
+      },
+      {
+        "ProductID": 35,
+        "ProductName": "Air Purifier HEPA Filter",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 119.99,
+        "Stock": 40
+      },
+      {
+        "ProductID": 36,
+        "ProductName": "Premium Blender 1200W",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 89.99,
+        "Stock": 65
+      },
+      {
+        "ProductID": 45,
+        "ProductName": "Automatic Bread Maker Machine",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 149.99,
+        "Stock": 25
+      }
+    ],
+    "hint": "Group the CategoryID filters with parentheses, e.g., (CategoryID = 2 OR CategoryID = 3)."
+  },
+  {
+    "id": "q_where_hard_2",
+    "topic": "WHERE",
+    "difficulty": "Hard",
+    "marks": 30,
+    "question": "Find all suppliers who live in either 'Seattle', 'Boston', or 'Austin', and whose SupplierName contains 'Gear' or 'Solutions'.",
+    "expectedSQL": "SELECT * FROM Supplier WHERE City IN ('Seattle', 'Boston', 'Austin') AND (SupplierName LIKE '%Gear%' OR SupplierName LIKE '%Solutions%');",
+    "expectedOutput": [
+      {
+        "SupplierID": 3,
+        "SupplierName": "SmartLiving Solutions",
+        "City": "Seattle"
+      }
+    ],
+    "hint": "Use IN for the cities and combine the LIKE clauses with OR within parentheses."
+  },
+  {
+    "id": "q_where_hard_3",
+    "topic": "WHERE",
+    "difficulty": "Hard",
+    "marks": 30,
+    "question": "Find all orders placed between '2025-01-10' and '2025-01-20' by CustomerID 3 or 5.",
+    "expectedSQL": "SELECT * FROM Orders WHERE OrderDate BETWEEN '2025-01-10' AND '2025-01-20' AND CustomerID IN (3, 5);",
+    "expectedOutput": [],
+    "hint": "Use BETWEEN for the dates and IN for CustomerIDs."
+  },
+  {
+    "id": "q_order_by_easy_1",
+    "topic": "ORDER BY",
+    "difficulty": "Easy",
+    "marks": 10,
+    "question": "List all products sorted by their Price in ascending order.",
+    "expectedSQL": "SELECT * FROM Product ORDER BY Price ASC;",
+    "expectedOutput": [
+      {
+        "ProductID": 37,
+        "ProductName": "Pocket SQL Cheat-Sheet Notebook",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 8.99,
+        "Stock": 500
+      },
+      {
+        "ProductID": 26,
+        "ProductName": "Shea Butter Hand Cream",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 9.99,
+        "Stock": 220
+      },
+      {
+        "ProductID": 49,
+        "ProductName": "Heavy Duty Jump Rope",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 11.99,
+        "Stock": 175
+      },
+      {
+        "ProductID": 39,
+        "ProductName": "Herbal Lavender Body Wash",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 12.49,
+        "Stock": 180
+      },
+      {
+        "ProductID": 8,
+        "ProductName": "Classic Hardcover Notebook",
+        "CategoryID": 4,
+        "SupplierID": 11,
+        "Price": 12.99,
+        "Stock": 250
+      },
+      {
+        "ProductID": 25,
+        "ProductName": "Tea Tree Face Wash Cleanser",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 14.99,
+        "Stock": 160
+      },
+      {
+        "ProductID": 34,
+        "ProductName": "Wool Knit Beanie Hat",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 14.99,
+        "Stock": 120
+      },
+      {
+        "ProductID": 41,
+        "ProductName": "Yoga Foam Block Set",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 14.99,
+        "Stock": 110
+      },
+      {
+        "ProductID": 50,
+        "ProductName": "High-Speed HDMI 2.1 Cable",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 14.99,
+        "Stock": 350
+      },
+      {
+        "ProductID": 46,
+        "ProductName": "Charcoal Detoxifying Face Mask",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 15,
+        "Stock": 150
+      },
+      {
+        "ProductID": 24,
+        "ProductName": "Pocket Leather Journal",
+        "CategoryID": 4,
+        "SupplierID": 11,
+        "Price": 15.99,
+        "Stock": 200
+      },
+      {
+        "ProductID": 40,
+        "ProductName": "Coconut Oil Hair Conditioner",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 16.99,
+        "Stock": 135
+      },
+      {
+        "ProductID": 10,
+        "ProductName": "Hydrating Facial Mask",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 18,
+        "Stock": 140
+      },
+      {
+        "ProductID": 48,
+        "ProductName": "All-Natural Soy Candle Set",
+        "CategoryID": 3,
+        "SupplierID": 10,
+        "Price": 18.5,
+        "Stock": 130
+      },
+      {
+        "ProductID": 28,
+        "ProductName": "Resistance Bands Set of 5",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 18.99,
+        "Stock": 250
+      },
+      {
+        "ProductID": 16,
+        "ProductName": "Cotton Crewneck T-Shirt",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 19.99,
+        "Stock": 300
+      },
+      {
+        "ProductID": 42,
+        "ProductName": "Ab Roller Fitness Wheel",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 19.99,
+        "Stock": 95
+      },
+      {
+        "ProductID": 27,
+        "ProductName": "Mineral Zinc Sunscreen SPF50",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 22.5,
+        "Stock": 105
+      },
+      {
+        "ProductID": 23,
+        "ProductName": "Watercolor Painting Kit",
+        "CategoryID": 4,
+        "SupplierID": 11,
+        "Price": 24.99,
+        "Stock": 60
+      },
+      {
+        "ProductID": 30,
+        "ProductName": "Insulated Stainless Water Bottle",
+        "CategoryID": 6,
+        "SupplierID": 19,
+        "Price": 24.99,
+        "Stock": 140
+      },
+      {
+        "ProductID": 9,
+        "ProductName": "Anti-Aging Hyaluronic Acid",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 29.5,
+        "Stock": 90
+      },
+      {
+        "ProductID": 20,
+        "ProductName": "Stainless Steel Electric Kettle",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 29.99,
+        "Stock": 115
+      },
+      {
+        "ProductID": 43,
+        "ProductName": "Dual USB-C Wall Charger",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 29.99,
+        "Stock": 210
+      },
+      {
+        "ProductID": 21,
+        "ProductName": "Memory Foam Sleep Pillow",
+        "CategoryID": 3,
+        "SupplierID": 10,
+        "Price": 34.99,
+        "Stock": 75
+      },
+      {
+        "ProductID": 11,
+        "ProductName": "Pro Grip Yoga Mat",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 35,
+        "Stock": 80
+      },
+      {
+        "ProductID": 19,
+        "ProductName": "Non-Stick Ceramic Frying Pan",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 39.99,
+        "Stock": 95
+      },
+      {
+        "ProductID": 38,
+        "ProductName": "Financial Accounting Workbook",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 39.99,
+        "Stock": 85
+      },
+      {
+        "ProductID": 7,
+        "ProductName": "Mastering SQL Textbook",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 45,
+        "Stock": 180
+      },
+      {
+        "ProductID": 15,
+        "ProductName": "Ergonomic Wireless Mouse",
+        "CategoryID": 1,
+        "SupplierID": 20,
+        "Price": 49.99,
+        "Stock": 150
+      },
+      {
+        "ProductID": 17,
+        "ProductName": "Denim Slim Fit Jeans",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 49.99,
+        "Stock": 180
+      },
+      {
+        "ProductID": 22,
+        "ProductName": "Data Science with Python Manual",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 54.99,
+        "Stock": 120
+      },
+      {
+        "ProductID": 4,
+        "ProductName": "Organic Linen Summer Dress",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 55,
+        "Stock": 110
+      },
+      {
+        "ProductID": 14,
+        "ProductName": "Mechanical Gaming Keyboard",
+        "CategoryID": 1,
+        "SupplierID": 20,
+        "Price": 79.99,
+        "Stock": 85
+      },
+      {
+        "ProductID": 44,
+        "ProductName": "Ultra-Lightweight Running Shoes",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 79.99,
+        "Stock": 80
+      },
+      {
+        "ProductID": 33,
+        "ProductName": "Leather Casual Loafers",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 85,
+        "Stock": 70
+      },
+      {
+        "ProductID": 1,
+        "ProductName": "Wireless Bluetooth Headphones",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 89.99,
+        "Stock": 120
+      },
+      {
+        "ProductID": 36,
+        "ProductName": "Premium Blender 1200W",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 89.99,
+        "Stock": 65
+      },
+      {
+        "ProductID": 47,
+        "ProductName": "Advanced Organic Chemistry",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 95,
+        "Stock": 40
+      },
+      {
+        "ProductID": 35,
+        "ProductName": "Air Purifier HEPA Filter",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 119.99,
+        "Stock": 40
+      },
+      {
+        "ProductID": 3,
+        "ProductName": "Slim-Fit Bomber Jacket",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 120.5,
+        "Stock": 65
+      },
+      {
+        "ProductID": 31,
+        "ProductName": "Noise Cancelling Earbuds",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 129.99,
+        "Stock": 90
+      },
+      {
+        "ProductID": 45,
+        "ProductName": "Automatic Bread Maker Machine",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 149.99,
+        "Stock": 25
+      },
+      {
+        "ProductID": 18,
+        "ProductName": "Waterproof Winter Parka",
+        "CategoryID": 2,
+        "SupplierID": 19,
+        "Price": 159.99,
+        "Stock": 40
+      },
+      {
+        "ProductID": 32,
+        "ProductName": "Smart Sports Watch GPS",
+        "CategoryID": 1,
+        "SupplierID": 20,
+        "Price": 189.99,
+        "Stock": 55
+      },
+      {
+        "ProductID": 6,
+        "ProductName": "Espresso Machine 15-Bar",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 199,
+        "Stock": 50
+      },
+      {
+        "ProductID": 12,
+        "ProductName": "Adjustable Dumbbells Set",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 219.99,
+        "Stock": 20
+      },
+      {
+        "ProductID": 29,
+        "ProductName": "Adult Mountain Bicycle 21-Speed",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 329.99,
+        "Stock": 15
+      },
+      {
+        "ProductID": 5,
+        "ProductName": "Cyclonic Robotic Vacuum",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 349.99,
+        "Stock": 35
+      },
+      {
+        "ProductID": 13,
+        "ProductName": "4K Ultra HD Smart TV",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 549.99,
+        "Stock": 30
+      },
+      {
+        "ProductID": 2,
+        "ProductName": "Smartphone X1",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 799,
+        "Stock": 45
+      }
+    ],
+    "hint": "Use ORDER BY Price ASC."
+  },
+  {
+    "id": "q_order_by_easy_2",
+    "topic": "ORDER BY",
+    "difficulty": "Easy",
+    "marks": 10,
+    "question": "Retrieve all customers sorted by CustomerName alphabetically.",
+    "expectedSQL": "SELECT * FROM Customer ORDER BY CustomerName ASC;",
+    "expectedOutput": [
+      {
+        "CustomerID": 1,
+        "CustomerName": "Alice Smith",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 44,
+        "CustomerName": "Anna Marie",
+        "City": "Caldecott"
+      },
+      {
+        "CustomerID": 25,
+        "CustomerName": "Arthur Curry",
+        "City": "Amity Cove"
+      },
+      {
+        "CustomerID": 23,
+        "CustomerName": "Barry Allen",
+        "City": "Central City"
+      },
+      {
+        "CustomerID": 50,
+        "CustomerName": "Ben Grimm",
+        "City": "Brooklyn"
+      },
+      {
+        "CustomerID": 2,
+        "CustomerName": "Bob Johnson",
+        "City": "San Francisco"
+      },
+      {
+        "CustomerID": 38,
+        "CustomerName": "Bobby Drake",
+        "City": "Miami"
+      },
+      {
+        "CustomerID": 21,
+        "CustomerName": "Bruce Wayne",
+        "City": "Gotham"
+      },
+      {
+        "CustomerID": 45,
+        "CustomerName": "Charles Xavier",
+        "City": "Westchester"
+      },
+      {
+        "CustomerID": 3,
+        "CustomerName": "Charlie Brown",
+        "City": "Seattle"
+      },
+      {
+        "CustomerID": 22,
+        "CustomerName": "Clark Kent",
+        "City": "Metropolis"
+      },
+      {
+        "CustomerID": 32,
+        "CustomerName": "Danny Rand",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 4,
+        "CustomerName": "Diana Prince",
+        "City": "Los Angeles"
+      },
+      {
+        "CustomerID": 46,
+        "CustomerName": "Erik Lehnsherr",
+        "City": "Dusseldorf"
+      },
+      {
+        "CustomerID": 5,
+        "CustomerName": "Evan Wright",
+        "City": "Chicago"
+      },
+      {
+        "CustomerID": 6,
+        "CustomerName": "Fiona Gallagher",
+        "City": "Chicago"
+      },
+      {
+        "CustomerID": 33,
+        "CustomerName": "Frank Castle",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 7,
+        "CustomerName": "George Miller",
+        "City": "Houston"
+      },
+      {
+        "CustomerID": 24,
+        "CustomerName": "Hal Jordan",
+        "City": "Coast City"
+      },
+      {
+        "CustomerID": 8,
+        "CustomerName": "Hannah Abbott",
+        "City": "Boston"
+      },
+      {
+        "CustomerID": 9,
+        "CustomerName": "Ian Malcolm",
+        "City": "Austin"
+      },
+      {
+        "CustomerID": 36,
+        "CustomerName": "Jean Grey",
+        "City": "Boston"
+      },
+      {
+        "CustomerID": 30,
+        "CustomerName": "Jessica Jones",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 49,
+        "CustomerName": "Johnny Storm",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 10,
+        "CustomerName": "Julia Roberts",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 11,
+        "CustomerName": "Kevin Hart",
+        "City": "Philadelphia"
+      },
+      {
+        "CustomerID": 42,
+        "CustomerName": "Kitty Pryde",
+        "City": "Chicago"
+      },
+      {
+        "CustomerID": 39,
+        "CustomerName": "Kurt Wagner",
+        "City": "Munich"
+      },
+      {
+        "CustomerID": 12,
+        "CustomerName": "Laura Croft",
+        "City": "Denver"
+      },
+      {
+        "CustomerID": 34,
+        "CustomerName": "Logan Howlett",
+        "City": "Seattle"
+      },
+      {
+        "CustomerID": 31,
+        "CustomerName": "Luke Cage",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 29,
+        "CustomerName": "Matt Murdock",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 13,
+        "CustomerName": "Michael Scott",
+        "City": "Scranton"
+      },
+      {
+        "CustomerID": 14,
+        "CustomerName": "Nancy Wheeler",
+        "City": "Atlanta"
+      },
+      {
+        "CustomerID": 26,
+        "CustomerName": "Oliver Queen",
+        "City": "Starling City"
+      },
+      {
+        "CustomerID": 37,
+        "CustomerName": "Orography Smith",
+        "City": "San Francisco"
+      },
+      {
+        "CustomerID": 40,
+        "CustomerName": "Ororo Munroe",
+        "City": "Cairo"
+      },
+      {
+        "CustomerID": 15,
+        "CustomerName": "Oscar Martinez",
+        "City": "Scranton"
+      },
+      {
+        "CustomerID": 16,
+        "CustomerName": "Pam Beesly",
+        "City": "Scranton"
+      },
+      {
+        "CustomerID": 27,
+        "CustomerName": "Peter Parker",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 41,
+        "CustomerName": "Piotr Rasputin",
+        "City": "Siberia"
+      },
+      {
+        "CustomerID": 17,
+        "CustomerName": "Quentin Smith",
+        "City": "Los Angeles"
+      },
+      {
+        "CustomerID": 18,
+        "CustomerName": "Rachel Green",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 47,
+        "CustomerName": "Reed Richards",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 43,
+        "CustomerName": "Remy LeBeau",
+        "City": "New Orleans"
+      },
+      {
+        "CustomerID": 35,
+        "CustomerName": "Scott Summers",
+        "City": "Boston"
+      },
+      {
+        "CustomerID": 19,
+        "CustomerName": "Steve Rogers",
+        "City": "Brooklyn"
+      },
+      {
+        "CustomerID": 48,
+        "CustomerName": "Sue Storm",
+        "City": "New York"
+      },
+      {
+        "CustomerID": 20,
+        "CustomerName": "Tony Stark",
+        "City": "Malibu"
+      },
+      {
+        "CustomerID": 28,
+        "CustomerName": "Wade Wilson",
+        "City": "New York"
+      }
+    ],
+    "hint": "Use ORDER BY CustomerName ASC."
+  },
+  {
+    "id": "q_order_by_easy_3",
+    "topic": "ORDER BY",
+    "difficulty": "Easy",
+    "marks": 10,
+    "question": "Retrieve all suppliers sorted by City in descending alphabetical order.",
+    "expectedSQL": "SELECT * FROM Supplier ORDER BY City DESC;",
+    "expectedOutput": [
+      {
+        "SupplierID": 3,
+        "SupplierName": "SmartLiving Solutions",
+        "City": "Seattle"
+      },
+      {
+        "SupplierID": 20,
+        "SupplierName": "PixelPulse Interactive",
+        "City": "San Jose"
+      },
+      {
+        "SupplierID": 1,
+        "SupplierName": "Apex Electronics Co.",
+        "City": "San Francisco"
+      },
+      {
+        "SupplierID": 15,
+        "SupplierName": "Artisanal Pigments",
+        "City": "San Diego"
+      },
+      {
+        "SupplierID": 12,
+        "SupplierName": "TerraFirma Landscaping",
+        "City": "Portland"
+      },
+      {
+        "SupplierID": 18,
+        "SupplierName": "Lullaby Baby Essentials",
+        "City": "Phoenix"
+      },
+      {
+        "SupplierID": 10,
+        "SupplierName": "TheraHealth Essentials",
+        "City": "Philadelphia"
+      },
+      {
+        "SupplierID": 2,
+        "SupplierName": "Vogue Textiles Group",
+        "City": "New York"
+      },
+      {
+        "SupplierID": 16,
+        "SupplierName": "Virtuoso Sound Lab",
+        "City": "Nashville"
+      },
+      {
+        "SupplierID": 9,
+        "SupplierName": "Harvest Valley Markets",
+        "City": "Miami"
+      },
+      {
+        "SupplierID": 5,
+        "SupplierName": "Radiant Cosmetics LLC",
+        "City": "Los Angeles"
+      },
+      {
+        "SupplierID": 17,
+        "SupplierName": "Precision Instruments",
+        "City": "Houston"
+      },
+      {
+        "SupplierID": 8,
+        "SupplierName": "MotorShield Components",
+        "City": "Detroit"
+      },
+      {
+        "SupplierID": 6,
+        "SupplierName": "Everest Outdoor Gear",
+        "City": "Denver"
+      },
+      {
+        "SupplierID": 19,
+        "SupplierName": "Pathfinder Gear Co.",
+        "City": "Denver"
+      },
+      {
+        "SupplierID": 14,
+        "SupplierName": "IronClad Hardware Inc.",
+        "City": "Dallas"
+      },
+      {
+        "SupplierID": 7,
+        "SupplierName": "Wonderland Toy Factory",
+        "City": "Chicago"
+      },
+      {
+        "SupplierID": 4,
+        "SupplierName": "Beacon Book Distributors",
+        "City": "Boston"
+      },
+      {
+        "SupplierID": 13,
+        "SupplierName": "Bark & Meow Supplies",
+        "City": "Austin"
+      },
+      {
+        "SupplierID": 11,
+        "SupplierName": "Stationery Hub Ltd.",
+        "City": "Atlanta"
+      }
+    ],
+    "hint": "Use ORDER BY City DESC."
+  },
+  {
+    "id": "q_order_by_medium_1",
+    "topic": "ORDER BY",
+    "difficulty": "Medium",
+    "marks": 20,
+    "question": "List all products sorted by CategoryID in ascending order, and then by Price in descending order.",
+    "expectedSQL": "SELECT * FROM Product ORDER BY CategoryID ASC, Price DESC;",
+    "expectedOutput": [
+      {
+        "ProductID": 2,
+        "ProductName": "Smartphone X1",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 799,
+        "Stock": 45
+      },
+      {
+        "ProductID": 13,
+        "ProductName": "4K Ultra HD Smart TV",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 549.99,
+        "Stock": 30
+      },
+      {
+        "ProductID": 32,
+        "ProductName": "Smart Sports Watch GPS",
+        "CategoryID": 1,
+        "SupplierID": 20,
+        "Price": 189.99,
+        "Stock": 55
+      },
+      {
+        "ProductID": 31,
+        "ProductName": "Noise Cancelling Earbuds",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 129.99,
+        "Stock": 90
+      },
+      {
+        "ProductID": 1,
+        "ProductName": "Wireless Bluetooth Headphones",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 89.99,
+        "Stock": 120
+      },
+      {
+        "ProductID": 14,
+        "ProductName": "Mechanical Gaming Keyboard",
+        "CategoryID": 1,
+        "SupplierID": 20,
+        "Price": 79.99,
+        "Stock": 85
+      },
+      {
+        "ProductID": 15,
+        "ProductName": "Ergonomic Wireless Mouse",
+        "CategoryID": 1,
+        "SupplierID": 20,
+        "Price": 49.99,
+        "Stock": 150
+      },
+      {
+        "ProductID": 43,
+        "ProductName": "Dual USB-C Wall Charger",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 29.99,
+        "Stock": 210
+      },
+      {
+        "ProductID": 50,
+        "ProductName": "High-Speed HDMI 2.1 Cable",
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "Price": 14.99,
+        "Stock": 350
+      },
+      {
+        "ProductID": 18,
+        "ProductName": "Waterproof Winter Parka",
+        "CategoryID": 2,
+        "SupplierID": 19,
+        "Price": 159.99,
+        "Stock": 40
+      },
+      {
+        "ProductID": 3,
+        "ProductName": "Slim-Fit Bomber Jacket",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 120.5,
+        "Stock": 65
+      },
+      {
+        "ProductID": 33,
+        "ProductName": "Leather Casual Loafers",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 85,
+        "Stock": 70
+      },
+      {
+        "ProductID": 4,
+        "ProductName": "Organic Linen Summer Dress",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 55,
+        "Stock": 110
+      },
+      {
+        "ProductID": 17,
+        "ProductName": "Denim Slim Fit Jeans",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 49.99,
+        "Stock": 180
+      },
+      {
+        "ProductID": 16,
+        "ProductName": "Cotton Crewneck T-Shirt",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 19.99,
+        "Stock": 300
+      },
+      {
+        "ProductID": 34,
+        "ProductName": "Wool Knit Beanie Hat",
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "Price": 14.99,
+        "Stock": 120
+      },
+      {
+        "ProductID": 5,
+        "ProductName": "Cyclonic Robotic Vacuum",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 349.99,
+        "Stock": 35
+      },
+      {
+        "ProductID": 6,
+        "ProductName": "Espresso Machine 15-Bar",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 199,
+        "Stock": 50
+      },
+      {
+        "ProductID": 45,
+        "ProductName": "Automatic Bread Maker Machine",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 149.99,
+        "Stock": 25
+      },
+      {
+        "ProductID": 35,
+        "ProductName": "Air Purifier HEPA Filter",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 119.99,
+        "Stock": 40
+      },
+      {
+        "ProductID": 36,
+        "ProductName": "Premium Blender 1200W",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 89.99,
+        "Stock": 65
+      },
+      {
+        "ProductID": 19,
+        "ProductName": "Non-Stick Ceramic Frying Pan",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 39.99,
+        "Stock": 95
+      },
+      {
+        "ProductID": 21,
+        "ProductName": "Memory Foam Sleep Pillow",
+        "CategoryID": 3,
+        "SupplierID": 10,
+        "Price": 34.99,
+        "Stock": 75
+      },
+      {
+        "ProductID": 20,
+        "ProductName": "Stainless Steel Electric Kettle",
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "Price": 29.99,
+        "Stock": 115
+      },
+      {
+        "ProductID": 48,
+        "ProductName": "All-Natural Soy Candle Set",
+        "CategoryID": 3,
+        "SupplierID": 10,
+        "Price": 18.5,
+        "Stock": 130
+      },
+      {
+        "ProductID": 47,
+        "ProductName": "Advanced Organic Chemistry",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 95,
+        "Stock": 40
+      },
+      {
+        "ProductID": 22,
+        "ProductName": "Data Science with Python Manual",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 54.99,
+        "Stock": 120
+      },
+      {
+        "ProductID": 7,
+        "ProductName": "Mastering SQL Textbook",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 45,
+        "Stock": 180
+      },
+      {
+        "ProductID": 38,
+        "ProductName": "Financial Accounting Workbook",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 39.99,
+        "Stock": 85
+      },
+      {
+        "ProductID": 23,
+        "ProductName": "Watercolor Painting Kit",
+        "CategoryID": 4,
+        "SupplierID": 11,
+        "Price": 24.99,
+        "Stock": 60
+      },
+      {
+        "ProductID": 24,
+        "ProductName": "Pocket Leather Journal",
+        "CategoryID": 4,
+        "SupplierID": 11,
+        "Price": 15.99,
+        "Stock": 200
+      },
+      {
+        "ProductID": 8,
+        "ProductName": "Classic Hardcover Notebook",
+        "CategoryID": 4,
+        "SupplierID": 11,
+        "Price": 12.99,
+        "Stock": 250
+      },
+      {
+        "ProductID": 37,
+        "ProductName": "Pocket SQL Cheat-Sheet Notebook",
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "Price": 8.99,
+        "Stock": 500
+      },
+      {
+        "ProductID": 9,
+        "ProductName": "Anti-Aging Hyaluronic Acid",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 29.5,
+        "Stock": 90
+      },
+      {
+        "ProductID": 27,
+        "ProductName": "Mineral Zinc Sunscreen SPF50",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 22.5,
+        "Stock": 105
+      },
+      {
+        "ProductID": 10,
+        "ProductName": "Hydrating Facial Mask",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 18,
+        "Stock": 140
+      },
+      {
+        "ProductID": 40,
+        "ProductName": "Coconut Oil Hair Conditioner",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 16.99,
+        "Stock": 135
+      },
+      {
+        "ProductID": 46,
+        "ProductName": "Charcoal Detoxifying Face Mask",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 15,
+        "Stock": 150
+      },
+      {
+        "ProductID": 25,
+        "ProductName": "Tea Tree Face Wash Cleanser",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 14.99,
+        "Stock": 160
+      },
+      {
+        "ProductID": 39,
+        "ProductName": "Herbal Lavender Body Wash",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 12.49,
+        "Stock": 180
+      },
+      {
+        "ProductID": 26,
+        "ProductName": "Shea Butter Hand Cream",
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "Price": 9.99,
+        "Stock": 220
+      },
+      {
+        "ProductID": 29,
+        "ProductName": "Adult Mountain Bicycle 21-Speed",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 329.99,
+        "Stock": 15
+      },
+      {
+        "ProductID": 12,
+        "ProductName": "Adjustable Dumbbells Set",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 219.99,
+        "Stock": 20
+      },
+      {
+        "ProductID": 44,
+        "ProductName": "Ultra-Lightweight Running Shoes",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 79.99,
+        "Stock": 80
+      },
+      {
+        "ProductID": 11,
+        "ProductName": "Pro Grip Yoga Mat",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 35,
+        "Stock": 80
+      },
+      {
+        "ProductID": 30,
+        "ProductName": "Insulated Stainless Water Bottle",
+        "CategoryID": 6,
+        "SupplierID": 19,
+        "Price": 24.99,
+        "Stock": 140
+      },
+      {
+        "ProductID": 42,
+        "ProductName": "Ab Roller Fitness Wheel",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 19.99,
+        "Stock": 95
+      },
+      {
+        "ProductID": 28,
+        "ProductName": "Resistance Bands Set of 5",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 18.99,
+        "Stock": 250
+      },
+      {
+        "ProductID": 41,
+        "ProductName": "Yoga Foam Block Set",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 14.99,
+        "Stock": 110
+      },
+      {
+        "ProductID": 49,
+        "ProductName": "Heavy Duty Jump Rope",
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "Price": 11.99,
+        "Stock": 175
+      }
+    ],
+    "hint": "Separate multiple columns with a comma in ORDER BY, specifying ASC and DESC."
+  },
+  {
+    "id": "q_order_by_medium_2",
+    "topic": "ORDER BY",
+    "difficulty": "Medium",
+    "marks": 20,
+    "question": "Retrieve all orders sorted by OrderDate in descending order.",
+    "expectedSQL": "SELECT * FROM Orders ORDER BY OrderDate DESC;",
+    "expectedOutput": [
+      {
+        "OrderID": 1100,
+        "CustomerID": 50,
+        "OrderDate": "2025-04-10"
+      },
+      {
+        "OrderID": 1099,
+        "CustomerID": 49,
+        "OrderDate": "2025-04-09"
+      },
+      {
+        "OrderID": 1098,
+        "CustomerID": 48,
+        "OrderDate": "2025-04-08"
+      },
+      {
+        "OrderID": 1097,
+        "CustomerID": 47,
+        "OrderDate": "2025-04-07"
+      },
+      {
+        "OrderID": 1096,
+        "CustomerID": 46,
+        "OrderDate": "2025-04-06"
+      },
+      {
+        "OrderID": 1095,
+        "CustomerID": 45,
+        "OrderDate": "2025-04-05"
+      },
+      {
+        "OrderID": 1094,
+        "CustomerID": 44,
+        "OrderDate": "2025-04-04"
+      },
+      {
+        "OrderID": 1093,
+        "CustomerID": 43,
+        "OrderDate": "2025-04-03"
+      },
+      {
+        "OrderID": 1092,
+        "CustomerID": 42,
+        "OrderDate": "2025-04-02"
+      },
+      {
+        "OrderID": 1091,
+        "CustomerID": 41,
+        "OrderDate": "2025-04-01"
+      },
+      {
+        "OrderID": 1090,
+        "CustomerID": 40,
+        "OrderDate": "2025-03-31"
+      },
+      {
+        "OrderID": 1089,
+        "CustomerID": 39,
+        "OrderDate": "2025-03-30"
+      },
+      {
+        "OrderID": 1088,
+        "CustomerID": 38,
+        "OrderDate": "2025-03-29"
+      },
+      {
+        "OrderID": 1087,
+        "CustomerID": 37,
+        "OrderDate": "2025-03-28"
+      },
+      {
+        "OrderID": 1086,
+        "CustomerID": 36,
+        "OrderDate": "2025-03-27"
+      },
+      {
+        "OrderID": 1085,
+        "CustomerID": 35,
+        "OrderDate": "2025-03-26"
+      },
+      {
+        "OrderID": 1084,
+        "CustomerID": 34,
+        "OrderDate": "2025-03-25"
+      },
+      {
+        "OrderID": 1083,
+        "CustomerID": 33,
+        "OrderDate": "2025-03-24"
+      },
+      {
+        "OrderID": 1082,
+        "CustomerID": 32,
+        "OrderDate": "2025-03-23"
+      },
+      {
+        "OrderID": 1081,
+        "CustomerID": 31,
+        "OrderDate": "2025-03-22"
+      },
+      {
+        "OrderID": 1080,
+        "CustomerID": 30,
+        "OrderDate": "2025-03-21"
+      },
+      {
+        "OrderID": 1079,
+        "CustomerID": 29,
+        "OrderDate": "2025-03-20"
+      },
+      {
+        "OrderID": 1078,
+        "CustomerID": 28,
+        "OrderDate": "2025-03-19"
+      },
+      {
+        "OrderID": 1077,
+        "CustomerID": 27,
+        "OrderDate": "2025-03-18"
+      },
+      {
+        "OrderID": 1076,
+        "CustomerID": 26,
+        "OrderDate": "2025-03-17"
+      },
+      {
+        "OrderID": 1075,
+        "CustomerID": 25,
+        "OrderDate": "2025-03-16"
+      },
+      {
+        "OrderID": 1074,
+        "CustomerID": 24,
+        "OrderDate": "2025-03-15"
+      },
+      {
+        "OrderID": 1073,
+        "CustomerID": 23,
+        "OrderDate": "2025-03-14"
+      },
+      {
+        "OrderID": 1072,
+        "CustomerID": 22,
+        "OrderDate": "2025-03-13"
+      },
+      {
+        "OrderID": 1071,
+        "CustomerID": 21,
+        "OrderDate": "2025-03-12"
+      },
+      {
+        "OrderID": 1070,
+        "CustomerID": 20,
+        "OrderDate": "2025-03-11"
+      },
+      {
+        "OrderID": 1069,
+        "CustomerID": 19,
+        "OrderDate": "2025-03-10"
+      },
+      {
+        "OrderID": 1068,
+        "CustomerID": 18,
+        "OrderDate": "2025-03-09"
+      },
+      {
+        "OrderID": 1067,
+        "CustomerID": 17,
+        "OrderDate": "2025-03-08"
+      },
+      {
+        "OrderID": 1066,
+        "CustomerID": 16,
+        "OrderDate": "2025-03-07"
+      },
+      {
+        "OrderID": 1065,
+        "CustomerID": 15,
+        "OrderDate": "2025-03-06"
+      },
+      {
+        "OrderID": 1064,
+        "CustomerID": 14,
+        "OrderDate": "2025-03-05"
+      },
+      {
+        "OrderID": 1063,
+        "CustomerID": 13,
+        "OrderDate": "2025-03-04"
+      },
+      {
+        "OrderID": 1062,
+        "CustomerID": 12,
+        "OrderDate": "2025-03-03"
+      },
+      {
+        "OrderID": 1061,
+        "CustomerID": 11,
+        "OrderDate": "2025-03-02"
+      },
+      {
+        "OrderID": 1060,
+        "CustomerID": 10,
+        "OrderDate": "2025-03-01"
+      },
+      {
+        "OrderID": 1059,
+        "CustomerID": 9,
+        "OrderDate": "2025-02-28"
+      },
+      {
+        "OrderID": 1058,
+        "CustomerID": 8,
+        "OrderDate": "2025-02-27"
+      },
+      {
+        "OrderID": 1057,
+        "CustomerID": 7,
+        "OrderDate": "2025-02-26"
+      },
+      {
+        "OrderID": 1056,
+        "CustomerID": 6,
+        "OrderDate": "2025-02-25"
+      },
+      {
+        "OrderID": 1055,
+        "CustomerID": 5,
+        "OrderDate": "2025-02-24"
+      },
+      {
+        "OrderID": 1054,
+        "CustomerID": 4,
+        "OrderDate": "2025-02-23"
+      },
+      {
+        "OrderID": 1053,
+        "CustomerID": 3,
+        "OrderDate": "2025-02-22"
+      },
+      {
+        "OrderID": 1052,
+        "CustomerID": 2,
+        "OrderDate": "2025-02-21"
+      },
+      {
+        "OrderID": 1051,
+        "CustomerID": 1,
+        "OrderDate": "2025-02-20"
+      },
+      {
+        "OrderID": 1050,
+        "CustomerID": 50,
+        "OrderDate": "2025-02-19"
+      },
+      {
+        "OrderID": 1049,
+        "CustomerID": 49,
+        "OrderDate": "2025-02-18"
+      },
+      {
+        "OrderID": 1048,
+        "CustomerID": 48,
+        "OrderDate": "2025-02-17"
+      },
+      {
+        "OrderID": 1047,
+        "CustomerID": 47,
+        "OrderDate": "2025-02-16"
+      },
+      {
+        "OrderID": 1046,
+        "CustomerID": 46,
+        "OrderDate": "2025-02-15"
+      },
+      {
+        "OrderID": 1045,
+        "CustomerID": 45,
+        "OrderDate": "2025-02-14"
+      },
+      {
+        "OrderID": 1044,
+        "CustomerID": 44,
+        "OrderDate": "2025-02-13"
+      },
+      {
+        "OrderID": 1043,
+        "CustomerID": 43,
+        "OrderDate": "2025-02-12"
+      },
+      {
+        "OrderID": 1042,
+        "CustomerID": 42,
+        "OrderDate": "2025-02-11"
+      },
+      {
+        "OrderID": 1041,
+        "CustomerID": 41,
+        "OrderDate": "2025-02-10"
+      },
+      {
+        "OrderID": 1040,
+        "CustomerID": 40,
+        "OrderDate": "2025-02-09"
+      },
+      {
+        "OrderID": 1039,
+        "CustomerID": 39,
+        "OrderDate": "2025-02-08"
+      },
+      {
+        "OrderID": 1038,
+        "CustomerID": 38,
+        "OrderDate": "2025-02-07"
+      },
+      {
+        "OrderID": 1037,
+        "CustomerID": 37,
+        "OrderDate": "2025-02-06"
+      },
+      {
+        "OrderID": 1036,
+        "CustomerID": 36,
+        "OrderDate": "2025-02-05"
+      },
+      {
+        "OrderID": 1035,
+        "CustomerID": 35,
+        "OrderDate": "2025-02-04"
+      },
+      {
+        "OrderID": 1034,
+        "CustomerID": 34,
+        "OrderDate": "2025-02-03"
+      },
+      {
+        "OrderID": 1033,
+        "CustomerID": 33,
+        "OrderDate": "2025-02-02"
+      },
+      {
+        "OrderID": 1032,
+        "CustomerID": 32,
+        "OrderDate": "2025-02-01"
+      },
+      {
+        "OrderID": 1031,
+        "CustomerID": 31,
+        "OrderDate": "2025-01-31"
+      },
+      {
+        "OrderID": 1030,
+        "CustomerID": 30,
+        "OrderDate": "2025-01-30"
+      },
+      {
+        "OrderID": 1029,
+        "CustomerID": 29,
+        "OrderDate": "2025-01-29"
+      },
+      {
+        "OrderID": 1028,
+        "CustomerID": 28,
+        "OrderDate": "2025-01-28"
+      },
+      {
+        "OrderID": 1027,
+        "CustomerID": 27,
+        "OrderDate": "2025-01-27"
+      },
+      {
+        "OrderID": 1026,
+        "CustomerID": 26,
+        "OrderDate": "2025-01-26"
+      },
+      {
+        "OrderID": 1025,
+        "CustomerID": 25,
+        "OrderDate": "2025-01-25"
+      },
+      {
+        "OrderID": 1024,
+        "CustomerID": 24,
+        "OrderDate": "2025-01-24"
+      },
+      {
+        "OrderID": 1023,
+        "CustomerID": 23,
+        "OrderDate": "2025-01-23"
+      },
+      {
+        "OrderID": 1022,
+        "CustomerID": 22,
+        "OrderDate": "2025-01-22"
+      },
+      {
+        "OrderID": 1021,
+        "CustomerID": 21,
+        "OrderDate": "2025-01-21"
+      },
+      {
+        "OrderID": 1020,
+        "CustomerID": 20,
+        "OrderDate": "2025-01-20"
+      },
+      {
+        "OrderID": 1019,
+        "CustomerID": 19,
+        "OrderDate": "2025-01-19"
+      },
+      {
+        "OrderID": 1018,
+        "CustomerID": 18,
+        "OrderDate": "2025-01-18"
+      },
+      {
+        "OrderID": 1017,
+        "CustomerID": 17,
+        "OrderDate": "2025-01-17"
+      },
+      {
+        "OrderID": 1016,
+        "CustomerID": 16,
+        "OrderDate": "2025-01-16"
+      },
+      {
+        "OrderID": 1015,
+        "CustomerID": 15,
+        "OrderDate": "2025-01-15"
+      },
+      {
+        "OrderID": 1014,
+        "CustomerID": 14,
+        "OrderDate": "2025-01-14"
+      },
+      {
+        "OrderID": 1013,
+        "CustomerID": 13,
+        "OrderDate": "2025-01-13"
+      },
+      {
+        "OrderID": 1012,
+        "CustomerID": 12,
+        "OrderDate": "2025-01-12"
+      },
+      {
+        "OrderID": 1011,
+        "CustomerID": 11,
+        "OrderDate": "2025-01-11"
+      },
+      {
+        "OrderID": 1010,
+        "CustomerID": 10,
+        "OrderDate": "2025-01-10"
+      },
+      {
+        "OrderID": 1009,
+        "CustomerID": 9,
+        "OrderDate": "2025-01-09"
+      },
+      {
+        "OrderID": 1008,
+        "CustomerID": 8,
+        "OrderDate": "2025-01-08"
+      },
+      {
+        "OrderID": 1007,
+        "CustomerID": 7,
+        "OrderDate": "2025-01-07"
+      },
+      {
+        "OrderID": 1006,
+        "CustomerID": 6,
+        "OrderDate": "2025-01-06"
+      },
+      {
+        "OrderID": 1005,
+        "CustomerID": 5,
+        "OrderDate": "2025-01-05"
+      },
+      {
+        "OrderID": 1004,
+        "CustomerID": 4,
+        "OrderDate": "2025-01-04"
+      },
+      {
+        "OrderID": 1003,
+        "CustomerID": 3,
+        "OrderDate": "2025-01-03"
+      },
+      {
+        "OrderID": 1002,
+        "CustomerID": 2,
+        "OrderDate": "2025-01-02"
+      },
+      {
+        "OrderID": 1001,
+        "CustomerID": 1,
+        "OrderDate": "2025-01-01"
+      }
+    ],
+    "hint": "Use ORDER BY OrderDate DESC."
+  },
+  {
+    "id": "q_order_by_medium_3",
+    "topic": "ORDER BY",
+    "difficulty": "Medium",
+    "marks": 20,
+    "question": "List all order details sorted by Quantity in descending order.",
+    "expectedSQL": "SELECT * FROM OrderDetails ORDER BY Quantity DESC;",
+    "expectedOutput": [
+      {
+        "OrderID": 1008,
+        "ProductID": 16,
+        "Quantity": 10
+      },
+      {
+        "OrderID": 1042,
+        "ProductID": 16,
+        "Quantity": 6
+      },
+      {
+        "OrderID": 1004,
+        "ProductID": 8,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1013,
+        "ProductID": 26,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1019,
+        "ProductID": 37,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1025,
+        "ProductID": 49,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1031,
+        "ProductID": 23,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1039,
+        "ProductID": 6,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1046,
+        "ProductID": 34,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1054,
+        "ProductID": 16,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1068,
+        "ProductID": 19,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1081,
+        "ProductID": 35,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1087,
+        "ProductID": 16,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1099,
+        "ProductID": 42,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1005,
+        "ProductID": 10,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1010,
+        "ProductID": 19,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1017,
+        "ProductID": 34,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1022,
+        "ProductID": 43,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1028,
+        "ProductID": 11,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1035,
+        "ProductID": 37,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1044,
+        "ProductID": 26,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1050,
+        "ProductID": 48,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1057,
+        "ProductID": 26,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1063,
+        "ProductID": 1,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1071,
+        "ProductID": 33,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1078,
+        "ProductID": 17,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1085,
+        "ProductID": 7,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1090,
+        "ProductID": 37,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1097,
+        "ProductID": 30,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1003,
+        "ProductID": 5,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1007,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1012,
+        "ProductID": 23,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1015,
+        "ProductID": 30,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1020,
+        "ProductID": 40,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1024,
+        "ProductID": 48,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1026,
+        "ProductID": 1,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1030,
+        "ProductID": 19,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1033,
+        "ProductID": 31,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1038,
+        "ProductID": 2,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1041,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1045,
+        "ProductID": 28,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1048,
+        "ProductID": 42,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1051,
+        "ProductID": 4,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1054,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1058,
+        "ProductID": 32,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1061,
+        "ProductID": 42,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1065,
+        "ProductID": 9,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1069,
+        "ProductID": 25,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1073,
+        "ProductID": 41,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1076,
+        "ProductID": 2,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1080,
+        "ProductID": 29,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1083,
+        "ProductID": 47,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1088,
+        "ProductID": 25,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1092,
+        "ProductID": 49,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1095,
+        "ProductID": 15,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1098,
+        "ProductID": 33,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1001,
+        "ProductID": 1,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1002,
+        "ProductID": 4,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1004,
+        "ProductID": 7,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1007,
+        "ProductID": 13,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1009,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1010,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1012,
+        "ProductID": 24,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1014,
+        "ProductID": 27,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1016,
+        "ProductID": 31,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1018,
+        "ProductID": 35,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1019,
+        "ProductID": 38,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1021,
+        "ProductID": 41,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1022,
+        "ProductID": 44,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1023,
+        "ProductID": 46,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1025,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1027,
+        "ProductID": 5,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1027,
+        "ProductID": 7,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1030,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1032,
+        "ProductID": 25,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1034,
+        "ProductID": 33,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1035,
+        "ProductID": 39,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1036,
+        "ProductID": 43,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1038,
+        "ProductID": 49,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1040,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1043,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1043,
+        "ProductID": 22,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1047,
+        "ProductID": 36,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1049,
+        "ProductID": 44,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1050,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1052,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1055,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1056,
+        "ProductID": 22,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1059,
+        "ProductID": 34,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1060,
+        "ProductID": 40,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1062,
+        "ProductID": 46,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1062,
+        "ProductID": 48,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1064,
+        "ProductID": 3,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1066,
+        "ProductID": 11,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1067,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1070,
+        "ProductID": 27,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1072,
+        "ProductID": 35,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1074,
+        "ProductID": 43,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1075,
+        "ProductID": 49,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1077,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1077,
+        "ProductID": 11,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1080,
+        "ProductID": 26,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1082,
+        "ProductID": 38,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1084,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1086,
+        "ProductID": 10,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1087,
+        "ProductID": 19,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1089,
+        "ProductID": 28,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1091,
+        "ProductID": 40,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1093,
+        "ProductID": 3,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1094,
+        "ProductID": 12,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1096,
+        "ProductID": 21,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1096,
+        "ProductID": 24,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1100,
+        "ProductID": 45,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1001,
+        "ProductID": 2,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1002,
+        "ProductID": 3,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1003,
+        "ProductID": 6,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1005,
+        "ProductID": 9,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1006,
+        "ProductID": 11,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1006,
+        "ProductID": 12,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1008,
+        "ProductID": 15,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1009,
+        "ProductID": 18,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1011,
+        "ProductID": 21,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1011,
+        "ProductID": 22,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1013,
+        "ProductID": 25,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1014,
+        "ProductID": 28,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1015,
+        "ProductID": 29,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1016,
+        "ProductID": 32,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1017,
+        "ProductID": 33,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1018,
+        "ProductID": 36,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1020,
+        "ProductID": 39,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1021,
+        "ProductID": 42,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1023,
+        "ProductID": 45,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1024,
+        "ProductID": 47,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1026,
+        "ProductID": 3,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1028,
+        "ProductID": 9,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1029,
+        "ProductID": 13,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1029,
+        "ProductID": 15,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1031,
+        "ProductID": 21,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1032,
+        "ProductID": 27,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1033,
+        "ProductID": 29,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1034,
+        "ProductID": 35,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1036,
+        "ProductID": 41,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1037,
+        "ProductID": 45,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1037,
+        "ProductID": 47,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1039,
+        "ProductID": 4,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1040,
+        "ProductID": 10,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1041,
+        "ProductID": 12,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1042,
+        "ProductID": 18,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1044,
+        "ProductID": 24,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1045,
+        "ProductID": 30,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1046,
+        "ProductID": 32,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1047,
+        "ProductID": 38,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1048,
+        "ProductID": 40,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1049,
+        "ProductID": 46,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1051,
+        "ProductID": 2,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1052,
+        "ProductID": 6,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1053,
+        "ProductID": 10,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1053,
+        "ProductID": 12,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1055,
+        "ProductID": 18,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1056,
+        "ProductID": 24,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1057,
+        "ProductID": 28,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1058,
+        "ProductID": 30,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1059,
+        "ProductID": 36,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1060,
+        "ProductID": 38,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1061,
+        "ProductID": 44,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1063,
+        "ProductID": 50,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1064,
+        "ProductID": 5,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1065,
+        "ProductID": 7,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1066,
+        "ProductID": 13,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1067,
+        "ProductID": 15,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1068,
+        "ProductID": 21,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1069,
+        "ProductID": 23,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1070,
+        "ProductID": 29,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1071,
+        "ProductID": 31,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1072,
+        "ProductID": 37,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1073,
+        "ProductID": 39,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1074,
+        "ProductID": 45,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1075,
+        "ProductID": 47,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1076,
+        "ProductID": 5,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1078,
+        "ProductID": 14,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1079,
+        "ProductID": 20,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1079,
+        "ProductID": 23,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1081,
+        "ProductID": 32,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1082,
+        "ProductID": 41,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1083,
+        "ProductID": 44,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1084,
+        "ProductID": 1,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1085,
+        "ProductID": 4,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1086,
+        "ProductID": 13,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1088,
+        "ProductID": 22,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1089,
+        "ProductID": 31,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1090,
+        "ProductID": 34,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1091,
+        "ProductID": 43,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1092,
+        "ProductID": 46,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1093,
+        "ProductID": 6,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1094,
+        "ProductID": 9,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1095,
+        "ProductID": 18,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1097,
+        "ProductID": 27,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1098,
+        "ProductID": 36,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1099,
+        "ProductID": 39,
+        "Quantity": 1
+      },
+      {
+        "OrderID": 1100,
+        "ProductID": 48,
+        "Quantity": 1
+      }
+    ],
+    "hint": "Use ORDER BY Quantity DESC."
+  },
+  {
+    "id": "q_order_by_hard_1",
+    "topic": "ORDER BY",
+    "difficulty": "Hard",
+    "marks": 30,
+    "question": "Select the product name, price, and stock of all products with Stock > 20, sorted by Price descending and Stock ascending.",
+    "expectedSQL": "SELECT ProductName, Price, Stock FROM Product WHERE Stock > 20 ORDER BY Price DESC, Stock ASC;",
+    "expectedOutput": [
+      {
+        "ProductName": "Smartphone X1",
+        "Price": 799,
+        "Stock": 45
+      },
+      {
+        "ProductName": "4K Ultra HD Smart TV",
+        "Price": 549.99,
+        "Stock": 30
+      },
+      {
+        "ProductName": "Cyclonic Robotic Vacuum",
+        "Price": 349.99,
+        "Stock": 35
+      },
+      {
+        "ProductName": "Espresso Machine 15-Bar",
+        "Price": 199,
+        "Stock": 50
+      },
+      {
+        "ProductName": "Smart Sports Watch GPS",
+        "Price": 189.99,
+        "Stock": 55
+      },
+      {
+        "ProductName": "Waterproof Winter Parka",
+        "Price": 159.99,
+        "Stock": 40
+      },
+      {
+        "ProductName": "Automatic Bread Maker Machine",
+        "Price": 149.99,
+        "Stock": 25
+      },
+      {
+        "ProductName": "Noise Cancelling Earbuds",
+        "Price": 129.99,
+        "Stock": 90
+      },
+      {
+        "ProductName": "Slim-Fit Bomber Jacket",
+        "Price": 120.5,
+        "Stock": 65
+      },
+      {
+        "ProductName": "Air Purifier HEPA Filter",
+        "Price": 119.99,
+        "Stock": 40
+      },
+      {
+        "ProductName": "Advanced Organic Chemistry",
+        "Price": 95,
+        "Stock": 40
+      },
+      {
+        "ProductName": "Premium Blender 1200W",
+        "Price": 89.99,
+        "Stock": 65
+      },
+      {
+        "ProductName": "Wireless Bluetooth Headphones",
+        "Price": 89.99,
+        "Stock": 120
+      },
+      {
+        "ProductName": "Leather Casual Loafers",
+        "Price": 85,
+        "Stock": 70
+      },
+      {
+        "ProductName": "Ultra-Lightweight Running Shoes",
+        "Price": 79.99,
+        "Stock": 80
+      },
+      {
+        "ProductName": "Mechanical Gaming Keyboard",
+        "Price": 79.99,
+        "Stock": 85
+      },
+      {
+        "ProductName": "Organic Linen Summer Dress",
+        "Price": 55,
+        "Stock": 110
+      },
+      {
+        "ProductName": "Data Science with Python Manual",
+        "Price": 54.99,
+        "Stock": 120
+      },
+      {
+        "ProductName": "Ergonomic Wireless Mouse",
+        "Price": 49.99,
+        "Stock": 150
+      },
+      {
+        "ProductName": "Denim Slim Fit Jeans",
+        "Price": 49.99,
+        "Stock": 180
+      },
+      {
+        "ProductName": "Mastering SQL Textbook",
+        "Price": 45,
+        "Stock": 180
+      },
+      {
+        "ProductName": "Financial Accounting Workbook",
+        "Price": 39.99,
+        "Stock": 85
+      },
+      {
+        "ProductName": "Non-Stick Ceramic Frying Pan",
+        "Price": 39.99,
+        "Stock": 95
+      },
+      {
+        "ProductName": "Pro Grip Yoga Mat",
+        "Price": 35,
+        "Stock": 80
+      },
+      {
+        "ProductName": "Memory Foam Sleep Pillow",
+        "Price": 34.99,
+        "Stock": 75
+      },
+      {
+        "ProductName": "Stainless Steel Electric Kettle",
+        "Price": 29.99,
+        "Stock": 115
+      },
+      {
+        "ProductName": "Dual USB-C Wall Charger",
+        "Price": 29.99,
+        "Stock": 210
+      },
+      {
+        "ProductName": "Anti-Aging Hyaluronic Acid",
+        "Price": 29.5,
+        "Stock": 90
+      },
+      {
+        "ProductName": "Watercolor Painting Kit",
+        "Price": 24.99,
+        "Stock": 60
+      },
+      {
+        "ProductName": "Insulated Stainless Water Bottle",
+        "Price": 24.99,
+        "Stock": 140
+      },
+      {
+        "ProductName": "Mineral Zinc Sunscreen SPF50",
+        "Price": 22.5,
+        "Stock": 105
+      },
+      {
+        "ProductName": "Ab Roller Fitness Wheel",
+        "Price": 19.99,
+        "Stock": 95
+      },
+      {
+        "ProductName": "Cotton Crewneck T-Shirt",
+        "Price": 19.99,
+        "Stock": 300
+      },
+      {
+        "ProductName": "Resistance Bands Set of 5",
+        "Price": 18.99,
+        "Stock": 250
+      },
+      {
+        "ProductName": "All-Natural Soy Candle Set",
+        "Price": 18.5,
+        "Stock": 130
+      },
+      {
+        "ProductName": "Hydrating Facial Mask",
+        "Price": 18,
+        "Stock": 140
+      },
+      {
+        "ProductName": "Coconut Oil Hair Conditioner",
+        "Price": 16.99,
+        "Stock": 135
+      },
+      {
+        "ProductName": "Pocket Leather Journal",
+        "Price": 15.99,
+        "Stock": 200
+      },
+      {
+        "ProductName": "Charcoal Detoxifying Face Mask",
+        "Price": 15,
+        "Stock": 150
+      },
+      {
+        "ProductName": "Yoga Foam Block Set",
+        "Price": 14.99,
+        "Stock": 110
+      },
+      {
+        "ProductName": "Wool Knit Beanie Hat",
+        "Price": 14.99,
+        "Stock": 120
+      },
+      {
+        "ProductName": "Tea Tree Face Wash Cleanser",
+        "Price": 14.99,
+        "Stock": 160
+      },
+      {
+        "ProductName": "High-Speed HDMI 2.1 Cable",
+        "Price": 14.99,
+        "Stock": 350
+      },
+      {
+        "ProductName": "Classic Hardcover Notebook",
+        "Price": 12.99,
+        "Stock": 250
+      },
+      {
+        "ProductName": "Herbal Lavender Body Wash",
+        "Price": 12.49,
+        "Stock": 180
+      },
+      {
+        "ProductName": "Heavy Duty Jump Rope",
+        "Price": 11.99,
+        "Stock": 175
+      },
+      {
+        "ProductName": "Shea Butter Hand Cream",
+        "Price": 9.99,
+        "Stock": 220
+      },
+      {
+        "ProductName": "Pocket SQL Cheat-Sheet Notebook",
+        "Price": 8.99,
+        "Stock": 500
+      }
+    ],
+    "hint": "First filter with WHERE Stock > 20, then apply ORDER BY Price DESC, Stock ASC."
+  },
+  {
+    "id": "q_order_by_hard_2",
+    "topic": "ORDER BY",
+    "difficulty": "Hard",
+    "marks": 30,
+    "question": "List all customers who do not live in 'New York', sorted by City alphabetically and then by CustomerName descending.",
+    "expectedSQL": "SELECT * FROM Customer WHERE City <> 'New York' ORDER BY City ASC, CustomerName DESC;",
+    "expectedOutput": [
+      {
+        "CustomerID": 25,
+        "CustomerName": "Arthur Curry",
+        "City": "Amity Cove"
+      },
+      {
+        "CustomerID": 14,
+        "CustomerName": "Nancy Wheeler",
+        "City": "Atlanta"
+      },
+      {
+        "CustomerID": 9,
+        "CustomerName": "Ian Malcolm",
+        "City": "Austin"
+      },
+      {
+        "CustomerID": 35,
+        "CustomerName": "Scott Summers",
+        "City": "Boston"
+      },
+      {
+        "CustomerID": 36,
+        "CustomerName": "Jean Grey",
+        "City": "Boston"
+      },
+      {
+        "CustomerID": 8,
+        "CustomerName": "Hannah Abbott",
+        "City": "Boston"
+      },
+      {
+        "CustomerID": 19,
+        "CustomerName": "Steve Rogers",
+        "City": "Brooklyn"
+      },
+      {
+        "CustomerID": 50,
+        "CustomerName": "Ben Grimm",
+        "City": "Brooklyn"
+      },
+      {
+        "CustomerID": 40,
+        "CustomerName": "Ororo Munroe",
+        "City": "Cairo"
+      },
+      {
+        "CustomerID": 44,
+        "CustomerName": "Anna Marie",
+        "City": "Caldecott"
+      },
+      {
+        "CustomerID": 23,
+        "CustomerName": "Barry Allen",
+        "City": "Central City"
+      },
+      {
+        "CustomerID": 42,
+        "CustomerName": "Kitty Pryde",
+        "City": "Chicago"
+      },
+      {
+        "CustomerID": 6,
+        "CustomerName": "Fiona Gallagher",
+        "City": "Chicago"
+      },
+      {
+        "CustomerID": 5,
+        "CustomerName": "Evan Wright",
+        "City": "Chicago"
+      },
+      {
+        "CustomerID": 24,
+        "CustomerName": "Hal Jordan",
+        "City": "Coast City"
+      },
+      {
+        "CustomerID": 12,
+        "CustomerName": "Laura Croft",
+        "City": "Denver"
+      },
+      {
+        "CustomerID": 46,
+        "CustomerName": "Erik Lehnsherr",
+        "City": "Dusseldorf"
+      },
+      {
+        "CustomerID": 21,
+        "CustomerName": "Bruce Wayne",
+        "City": "Gotham"
+      },
+      {
+        "CustomerID": 7,
+        "CustomerName": "George Miller",
+        "City": "Houston"
+      },
+      {
+        "CustomerID": 17,
+        "CustomerName": "Quentin Smith",
+        "City": "Los Angeles"
+      },
+      {
+        "CustomerID": 4,
+        "CustomerName": "Diana Prince",
+        "City": "Los Angeles"
+      },
+      {
+        "CustomerID": 20,
+        "CustomerName": "Tony Stark",
+        "City": "Malibu"
+      },
+      {
+        "CustomerID": 22,
+        "CustomerName": "Clark Kent",
+        "City": "Metropolis"
+      },
+      {
+        "CustomerID": 38,
+        "CustomerName": "Bobby Drake",
+        "City": "Miami"
+      },
+      {
+        "CustomerID": 39,
+        "CustomerName": "Kurt Wagner",
+        "City": "Munich"
+      },
+      {
+        "CustomerID": 43,
+        "CustomerName": "Remy LeBeau",
+        "City": "New Orleans"
+      },
+      {
+        "CustomerID": 11,
+        "CustomerName": "Kevin Hart",
+        "City": "Philadelphia"
+      },
+      {
+        "CustomerID": 37,
+        "CustomerName": "Orography Smith",
+        "City": "San Francisco"
+      },
+      {
+        "CustomerID": 2,
+        "CustomerName": "Bob Johnson",
+        "City": "San Francisco"
+      },
+      {
+        "CustomerID": 16,
+        "CustomerName": "Pam Beesly",
+        "City": "Scranton"
+      },
+      {
+        "CustomerID": 15,
+        "CustomerName": "Oscar Martinez",
+        "City": "Scranton"
+      },
+      {
+        "CustomerID": 13,
+        "CustomerName": "Michael Scott",
+        "City": "Scranton"
+      },
+      {
+        "CustomerID": 34,
+        "CustomerName": "Logan Howlett",
+        "City": "Seattle"
+      },
+      {
+        "CustomerID": 3,
+        "CustomerName": "Charlie Brown",
+        "City": "Seattle"
+      },
+      {
+        "CustomerID": 41,
+        "CustomerName": "Piotr Rasputin",
+        "City": "Siberia"
+      },
+      {
+        "CustomerID": 26,
+        "CustomerName": "Oliver Queen",
+        "City": "Starling City"
+      },
+      {
+        "CustomerID": 45,
+        "CustomerName": "Charles Xavier",
+        "City": "Westchester"
+      }
+    ],
+    "hint": "Use <> or != to filter out 'New York', then sort by City ASC, CustomerName DESC."
+  },
+  {
+    "id": "q_order_by_hard_3",
+    "topic": "ORDER BY",
+    "difficulty": "Hard",
+    "marks": 30,
+    "question": "Select all order details with a Quantity of 2 or more, sorted by OrderID ascending and Quantity descending.",
+    "expectedSQL": "SELECT * FROM OrderDetails WHERE Quantity >= 2 ORDER BY OrderID ASC, Quantity DESC;",
+    "expectedOutput": [
+      {
+        "OrderID": 1001,
+        "ProductID": 1,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1002,
+        "ProductID": 4,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1003,
+        "ProductID": 5,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1004,
+        "ProductID": 8,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1004,
+        "ProductID": 7,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1005,
+        "ProductID": 10,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1007,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1007,
+        "ProductID": 13,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1008,
+        "ProductID": 16,
+        "Quantity": 10
+      },
+      {
+        "OrderID": 1009,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1010,
+        "ProductID": 19,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1010,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1012,
+        "ProductID": 23,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1012,
+        "ProductID": 24,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1013,
+        "ProductID": 26,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1014,
+        "ProductID": 27,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1015,
+        "ProductID": 30,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1016,
+        "ProductID": 31,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1017,
+        "ProductID": 34,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1018,
+        "ProductID": 35,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1019,
+        "ProductID": 37,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1019,
+        "ProductID": 38,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1020,
+        "ProductID": 40,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1021,
+        "ProductID": 41,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1022,
+        "ProductID": 43,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1022,
+        "ProductID": 44,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1023,
+        "ProductID": 46,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1024,
+        "ProductID": 48,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1025,
+        "ProductID": 49,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1025,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1026,
+        "ProductID": 1,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1027,
+        "ProductID": 5,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1027,
+        "ProductID": 7,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1028,
+        "ProductID": 11,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1030,
+        "ProductID": 19,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1030,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1031,
+        "ProductID": 23,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1032,
+        "ProductID": 25,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1033,
+        "ProductID": 31,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1034,
+        "ProductID": 33,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1035,
+        "ProductID": 37,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1035,
+        "ProductID": 39,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1036,
+        "ProductID": 43,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1038,
+        "ProductID": 2,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1038,
+        "ProductID": 49,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1039,
+        "ProductID": 6,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1040,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1041,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1042,
+        "ProductID": 16,
+        "Quantity": 6
+      },
+      {
+        "OrderID": 1043,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1043,
+        "ProductID": 22,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1044,
+        "ProductID": 26,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1045,
+        "ProductID": 28,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1046,
+        "ProductID": 34,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1047,
+        "ProductID": 36,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1048,
+        "ProductID": 42,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1049,
+        "ProductID": 44,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1050,
+        "ProductID": 48,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1050,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1051,
+        "ProductID": 4,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1052,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1054,
+        "ProductID": 16,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1054,
+        "ProductID": 14,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1055,
+        "ProductID": 20,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1056,
+        "ProductID": 22,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1057,
+        "ProductID": 26,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1058,
+        "ProductID": 32,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1059,
+        "ProductID": 34,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1060,
+        "ProductID": 40,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1061,
+        "ProductID": 42,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1062,
+        "ProductID": 46,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1062,
+        "ProductID": 48,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1063,
+        "ProductID": 1,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1064,
+        "ProductID": 3,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1065,
+        "ProductID": 9,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1066,
+        "ProductID": 11,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1067,
+        "ProductID": 17,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1068,
+        "ProductID": 19,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1069,
+        "ProductID": 25,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1070,
+        "ProductID": 27,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1071,
+        "ProductID": 33,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1072,
+        "ProductID": 35,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1073,
+        "ProductID": 41,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1074,
+        "ProductID": 43,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1075,
+        "ProductID": 49,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1076,
+        "ProductID": 2,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1077,
+        "ProductID": 8,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1077,
+        "ProductID": 11,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1078,
+        "ProductID": 17,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1080,
+        "ProductID": 29,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1080,
+        "ProductID": 26,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1081,
+        "ProductID": 35,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1082,
+        "ProductID": 38,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1083,
+        "ProductID": 47,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1084,
+        "ProductID": 50,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1085,
+        "ProductID": 7,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1086,
+        "ProductID": 10,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1087,
+        "ProductID": 16,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1087,
+        "ProductID": 19,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1088,
+        "ProductID": 25,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1089,
+        "ProductID": 28,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1090,
+        "ProductID": 37,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1091,
+        "ProductID": 40,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1092,
+        "ProductID": 49,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1093,
+        "ProductID": 3,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1094,
+        "ProductID": 12,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1095,
+        "ProductID": 15,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1096,
+        "ProductID": 21,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1096,
+        "ProductID": 24,
+        "Quantity": 2
+      },
+      {
+        "OrderID": 1097,
+        "ProductID": 30,
+        "Quantity": 4
+      },
+      {
+        "OrderID": 1098,
+        "ProductID": 33,
+        "Quantity": 3
+      },
+      {
+        "OrderID": 1099,
+        "ProductID": 42,
+        "Quantity": 5
+      },
+      {
+        "OrderID": 1100,
+        "ProductID": 45,
+        "Quantity": 2
+      }
+    ],
+    "hint": "Filter with WHERE Quantity >= 2, then apply ORDER BY OrderID ASC, Quantity DESC."
+  },
+  {
+    "id": "q_group_by_easy_1",
+    "topic": "GROUP BY",
+    "difficulty": "Easy",
+    "marks": 15,
+    "question": "Count the total number of products in each CategoryID.",
+    "expectedSQL": "SELECT CategoryID, COUNT(*) AS TotalProducts FROM Product GROUP BY CategoryID;",
+    "expectedOutput": [
+      {
+        "CategoryID": 1,
+        "TotalProducts": 9
+      },
+      {
+        "CategoryID": 2,
+        "TotalProducts": 7
+      },
+      {
+        "CategoryID": 3,
+        "TotalProducts": 9
+      },
+      {
+        "CategoryID": 4,
+        "TotalProducts": 8
+      },
+      {
+        "CategoryID": 5,
+        "TotalProducts": 8
+      },
+      {
+        "CategoryID": 6,
+        "TotalProducts": 9
+      }
+    ],
+    "hint": "Use COUNT(*) AS TotalProducts and GROUP BY CategoryID."
+  },
+  {
+    "id": "q_group_by_easy_2",
+    "topic": "GROUP BY",
+    "difficulty": "Easy",
+    "marks": 15,
+    "question": "Find the maximum price of a product for each SupplierID.",
+    "expectedSQL": "SELECT SupplierID, MAX(Price) AS MaxPrice FROM Product GROUP BY SupplierID;",
+    "expectedOutput": [
+      {
+        "SupplierID": 1,
+        "MaxPrice": 799
+      },
+      {
+        "SupplierID": 2,
+        "MaxPrice": 120.5
+      },
+      {
+        "SupplierID": 3,
+        "MaxPrice": 349.99
+      },
+      {
+        "SupplierID": 4,
+        "MaxPrice": 95
+      },
+      {
+        "SupplierID": 11,
+        "MaxPrice": 24.99
+      },
+      {
+        "SupplierID": 5,
+        "MaxPrice": 29.5
+      },
+      {
+        "SupplierID": 6,
+        "MaxPrice": 329.99
+      },
+      {
+        "SupplierID": 20,
+        "MaxPrice": 189.99
+      },
+      {
+        "SupplierID": 19,
+        "MaxPrice": 159.99
+      },
+      {
+        "SupplierID": 10,
+        "MaxPrice": 34.99
+      }
+    ],
+    "hint": "Use MAX(Price) AS MaxPrice and GROUP BY SupplierID."
+  },
+  {
+    "id": "q_group_by_easy_3",
+    "topic": "GROUP BY",
+    "difficulty": "Easy",
+    "marks": 15,
+    "question": "Count the number of customers in each City.",
+    "expectedSQL": "SELECT City, COUNT(*) AS CustomerCount FROM Customer GROUP BY City;",
+    "expectedOutput": [
+      {
+        "City": "New York",
+        "CustomerCount": 13
+      },
+      {
+        "City": "San Francisco",
+        "CustomerCount": 2
+      },
+      {
+        "City": "Seattle",
+        "CustomerCount": 2
+      },
+      {
+        "City": "Los Angeles",
+        "CustomerCount": 2
+      },
+      {
+        "City": "Chicago",
+        "CustomerCount": 3
+      },
+      {
+        "City": "Houston",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Boston",
+        "CustomerCount": 3
+      },
+      {
+        "City": "Austin",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Philadelphia",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Denver",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Scranton",
+        "CustomerCount": 3
+      },
+      {
+        "City": "Atlanta",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Brooklyn",
+        "CustomerCount": 2
+      },
+      {
+        "City": "Malibu",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Gotham",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Metropolis",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Central City",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Coast City",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Amity Cove",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Starling City",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Miami",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Munich",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Cairo",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Siberia",
+        "CustomerCount": 1
+      },
+      {
+        "City": "New Orleans",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Caldecott",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Westchester",
+        "CustomerCount": 1
+      },
+      {
+        "City": "Dusseldorf",
+        "CustomerCount": 1
+      }
+    ],
+    "hint": "Use COUNT(*) AS CustomerCount and GROUP BY City."
+  },
+  {
+    "id": "q_group_by_medium_1",
+    "topic": "GROUP BY",
+    "difficulty": "Medium",
+    "marks": 25,
+    "question": "Calculate the average price of products in each CategoryID.",
+    "expectedSQL": "SELECT CategoryID, AVG(Price) AS AveragePrice FROM Product GROUP BY CategoryID;",
+    "expectedOutput": [
+      {
+        "CategoryID": 1,
+        "AveragePrice": 214.88
+      },
+      {
+        "CategoryID": 2,
+        "AveragePrice": 72.20857142857143
+      },
+      {
+        "CategoryID": 3,
+        "AveragePrice": 114.71444444444445
+      },
+      {
+        "CategoryID": 4,
+        "AveragePrice": 37.24250000000001
+      },
+      {
+        "CategoryID": 5,
+        "AveragePrice": 17.432499999999997
+      },
+      {
+        "CategoryID": 6,
+        "AveragePrice": 83.99111111111112
+      }
+    ],
+    "hint": "Use AVG(Price) AS AveragePrice and GROUP BY CategoryID."
+  },
+  {
+    "id": "q_group_by_medium_2",
+    "topic": "GROUP BY",
+    "difficulty": "Medium",
+    "marks": 25,
+    "question": "Find the total stock of products supplied by each SupplierID.",
+    "expectedSQL": "SELECT SupplierID, SUM(Stock) AS TotalStock FROM Product GROUP BY SupplierID;",
+    "expectedOutput": [
+      {
+        "SupplierID": 1,
+        "TotalStock": 845
+      },
+      {
+        "SupplierID": 2,
+        "TotalStock": 845
+      },
+      {
+        "SupplierID": 3,
+        "TotalStock": 425
+      },
+      {
+        "SupplierID": 4,
+        "TotalStock": 925
+      },
+      {
+        "SupplierID": 11,
+        "TotalStock": 510
+      },
+      {
+        "SupplierID": 5,
+        "TotalStock": 1180
+      },
+      {
+        "SupplierID": 6,
+        "TotalStock": 825
+      },
+      {
+        "SupplierID": 20,
+        "TotalStock": 290
+      },
+      {
+        "SupplierID": 19,
+        "TotalStock": 180
+      },
+      {
+        "SupplierID": 10,
+        "TotalStock": 205
+      }
+    ],
+    "hint": "Use SUM(Stock) AS TotalStock and GROUP BY SupplierID."
+  },
+  {
+    "id": "q_group_by_medium_3",
+    "topic": "GROUP BY",
+    "difficulty": "Medium",
+    "marks": 25,
+    "question": "Count the number of orders placed on each OrderDate.",
+    "expectedSQL": "SELECT OrderDate, COUNT(*) AS OrderCount FROM Orders GROUP BY OrderDate;",
+    "expectedOutput": [
+      {
+        "OrderDate": "2025-01-01",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-02",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-03",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-04",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-05",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-06",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-07",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-08",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-09",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-10",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-11",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-12",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-13",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-14",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-15",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-16",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-17",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-18",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-19",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-20",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-21",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-22",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-23",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-24",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-25",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-26",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-27",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-28",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-29",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-30",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-01-31",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-01",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-02",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-03",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-04",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-05",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-06",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-07",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-08",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-09",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-10",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-11",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-12",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-13",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-14",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-15",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-16",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-17",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-18",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-19",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-20",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-21",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-22",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-23",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-24",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-25",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-26",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-27",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-02-28",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-01",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-02",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-03",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-04",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-05",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-06",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-07",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-08",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-09",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-10",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-11",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-12",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-13",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-14",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-15",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-16",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-17",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-18",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-19",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-20",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-21",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-22",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-23",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-24",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-25",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-26",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-27",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-28",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-29",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-30",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-03-31",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-01",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-02",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-03",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-04",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-05",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-06",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-07",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-08",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-09",
+        "OrderCount": 1
+      },
+      {
+        "OrderDate": "2025-04-10",
+        "OrderCount": 1
+      }
+    ],
+    "hint": "Use COUNT(*) AS OrderCount and GROUP BY OrderDate."
+  },
+  {
+    "id": "q_group_by_hard_1",
+    "topic": "GROUP BY",
+    "difficulty": "Hard",
+    "marks": 35,
+    "question": "Find the average price and total stock of products for each CategoryID and SupplierID combination.",
+    "expectedSQL": "SELECT CategoryID, SupplierID, AVG(Price) AS AvgPrice, SUM(Stock) AS TotalStock FROM Product GROUP BY CategoryID, SupplierID;",
+    "expectedOutput": [
+      {
+        "CategoryID": 1,
+        "SupplierID": 1,
+        "AvgPrice": 268.9916666666667,
+        "TotalStock": 845
+      },
+      {
+        "CategoryID": 2,
+        "SupplierID": 2,
+        "AvgPrice": 57.57833333333334,
+        "TotalStock": 845
+      },
+      {
+        "CategoryID": 3,
+        "SupplierID": 3,
+        "AvgPrice": 139.84857142857143,
+        "TotalStock": 425
+      },
+      {
+        "CategoryID": 4,
+        "SupplierID": 4,
+        "AvgPrice": 48.794,
+        "TotalStock": 925
+      },
+      {
+        "CategoryID": 4,
+        "SupplierID": 11,
+        "AvgPrice": 17.99,
+        "TotalStock": 510
+      },
+      {
+        "CategoryID": 5,
+        "SupplierID": 5,
+        "AvgPrice": 17.432499999999997,
+        "TotalStock": 1180
+      },
+      {
+        "CategoryID": 6,
+        "SupplierID": 6,
+        "AvgPrice": 91.36625000000001,
+        "TotalStock": 825
+      },
+      {
+        "CategoryID": 1,
+        "SupplierID": 20,
+        "AvgPrice": 106.65666666666668,
+        "TotalStock": 290
+      },
+      {
+        "CategoryID": 2,
+        "SupplierID": 19,
+        "AvgPrice": 159.99,
+        "TotalStock": 40
+      },
+      {
+        "CategoryID": 3,
+        "SupplierID": 10,
+        "AvgPrice": 26.745,
+        "TotalStock": 205
+      },
+      {
+        "CategoryID": 6,
+        "SupplierID": 19,
+        "AvgPrice": 24.99,
+        "TotalStock": 140
+      }
+    ],
+    "hint": "Group by both CategoryID and SupplierID."
+  },
+  {
+    "id": "q_group_by_hard_2",
+    "topic": "GROUP BY",
+    "difficulty": "Hard",
+    "marks": 35,
+    "question": "Calculate the total quantity ordered for each ProductID from the OrderDetails table.",
+    "expectedSQL": "SELECT ProductID, SUM(Quantity) AS TotalQuantity FROM OrderDetails GROUP BY ProductID;",
+    "expectedOutput": [
+      {
+        "ProductID": 1,
+        "TotalQuantity": 10
+      },
+      {
+        "ProductID": 2,
+        "TotalQuantity": 8
+      },
+      {
+        "ProductID": 3,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 4,
+        "TotalQuantity": 7
+      },
+      {
+        "ProductID": 5,
+        "TotalQuantity": 7
+      },
+      {
+        "ProductID": 6,
+        "TotalQuantity": 8
+      },
+      {
+        "ProductID": 7,
+        "TotalQuantity": 9
+      },
+      {
+        "ProductID": 8,
+        "TotalQuantity": 11
+      },
+      {
+        "ProductID": 9,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 10,
+        "TotalQuantity": 8
+      },
+      {
+        "ProductID": 11,
+        "TotalQuantity": 9
+      },
+      {
+        "ProductID": 12,
+        "TotalQuantity": 5
+      },
+      {
+        "ProductID": 13,
+        "TotalQuantity": 5
+      },
+      {
+        "ProductID": 14,
+        "TotalQuantity": 10
+      },
+      {
+        "ProductID": 15,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 16,
+        "TotalQuantity": 26
+      },
+      {
+        "ProductID": 17,
+        "TotalQuantity": 10
+      },
+      {
+        "ProductID": 18,
+        "TotalQuantity": 4
+      },
+      {
+        "ProductID": 19,
+        "TotalQuantity": 14
+      },
+      {
+        "ProductID": 20,
+        "TotalQuantity": 7
+      },
+      {
+        "ProductID": 21,
+        "TotalQuantity": 5
+      },
+      {
+        "ProductID": 22,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 23,
+        "TotalQuantity": 10
+      },
+      {
+        "ProductID": 24,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 25,
+        "TotalQuantity": 9
+      },
+      {
+        "ProductID": 26,
+        "TotalQuantity": 15
+      },
+      {
+        "ProductID": 27,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 28,
+        "TotalQuantity": 7
+      },
+      {
+        "ProductID": 29,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 30,
+        "TotalQuantity": 9
+      },
+      {
+        "ProductID": 31,
+        "TotalQuantity": 7
+      },
+      {
+        "ProductID": 32,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 33,
+        "TotalQuantity": 10
+      },
+      {
+        "ProductID": 34,
+        "TotalQuantity": 12
+      },
+      {
+        "ProductID": 35,
+        "TotalQuantity": 10
+      },
+      {
+        "ProductID": 36,
+        "TotalQuantity": 5
+      },
+      {
+        "ProductID": 37,
+        "TotalQuantity": 14
+      },
+      {
+        "ProductID": 38,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 39,
+        "TotalQuantity": 5
+      },
+      {
+        "ProductID": 40,
+        "TotalQuantity": 8
+      },
+      {
+        "ProductID": 41,
+        "TotalQuantity": 7
+      },
+      {
+        "ProductID": 42,
+        "TotalQuantity": 12
+      },
+      {
+        "ProductID": 43,
+        "TotalQuantity": 9
+      },
+      {
+        "ProductID": 44,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 45,
+        "TotalQuantity": 5
+      },
+      {
+        "ProductID": 46,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 47,
+        "TotalQuantity": 6
+      },
+      {
+        "ProductID": 48,
+        "TotalQuantity": 10
+      },
+      {
+        "ProductID": 49,
+        "TotalQuantity": 12
+      },
+      {
+        "ProductID": 50,
+        "TotalQuantity": 7
+      }
+    ],
+    "hint": "Use SUM(Quantity) AS TotalQuantity and GROUP BY ProductID."
+  },
+  {
+    "id": "q_group_by_hard_3",
+    "topic": "GROUP BY",
+    "difficulty": "Hard",
+    "marks": 35,
+    "question": "For each CustomerID in the Orders table, find the total number of orders placed.",
+    "expectedSQL": "SELECT CustomerID, COUNT(*) AS TotalOrders FROM Orders GROUP BY CustomerID;",
+    "expectedOutput": [
+      {
+        "CustomerID": 1,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 2,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 3,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 4,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 5,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 6,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 7,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 8,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 9,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 10,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 11,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 12,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 13,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 14,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 15,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 16,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 17,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 18,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 19,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 20,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 21,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 22,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 23,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 24,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 25,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 26,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 27,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 28,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 29,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 30,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 31,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 32,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 33,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 34,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 35,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 36,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 37,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 38,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 39,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 40,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 41,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 42,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 43,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 44,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 45,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 46,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 47,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 48,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 49,
+        "TotalOrders": 2
+      },
+      {
+        "CustomerID": 50,
+        "TotalOrders": 2
+      }
+    ],
+    "hint": "Use COUNT(*) AS TotalOrders and GROUP BY CustomerID."
   }
 ];
+
+// ============================================================================
+// SYLLABUS TOPICS DATA (Required for the 9-card Learn SQL page)
+// ============================================================================
+export const SQL_TOPICS: SQLCardTopic[] = [
+  {
+    id: 'where',
+    title: 'WHERE',
+    definition: 'Filters records based on a specified condition, returning only those rows where the condition evaluates to true.',
+    syntax: 'SELECT columns FROM table WHERE condition;',
+    example: 'SELECT * FROM Product WHERE Price > 100;',
+    interviewTips: [
+      'Remember that WHERE filters rows before any grouping occurs (unlike HAVING).',
+      'WHERE cannot be used with aggregate functions (like SUM, AVG, COUNT) directly.',
+      'Understand standard operators such as =, <>, LIKE, BETWEEN, and IN.'
+    ]
+  },
+  {
+    id: 'orderby',
+    title: 'ORDER BY',
+    definition: 'Sorts the result set of a query in either ascending (ASC) or descending (DESC) order based on one or more columns.',
+    syntax: 'SELECT columns FROM table ORDER BY column1 [ASC|DESC], column2 [ASC|DESC];',
+    example: 'SELECT * FROM Product ORDER BY Price ASC, Stock DESC;',
+    interviewTips: [
+      'By default, ORDER BY sorts in ascending order if ASC or DESC is not specified.',
+      'You can sort by multiple columns; the secondary column is used when primary column values are identical.',
+      'You can reference column aliases, index positions, or expressions in the ORDER BY clause.'
+    ]
+  },
+  {
+    id: 'groupby',
+    title: 'GROUP BY',
+    definition: 'Groups rows that have the same values into summary rows, typically used with aggregate functions (COUNT, MAX, MIN, SUM, AVG).',
+    syntax: 'SELECT column, aggregate_function(column) FROM table GROUP BY column;',
+    example: 'SELECT CategoryID, COUNT(*) AS TotalProducts FROM Product GROUP BY CategoryID;',
+    interviewTips: [
+      'Every non-aggregated column in your SELECT list MUST be included in your GROUP BY clause.',
+      'GROUP BY executes after WHERE filters have been applied.',
+      'Grouping by a column that is not selected is syntactically valid in standard SQL but generally avoided for clarity.'
+    ]
+  },
+  {
+    id: 'having',
+    title: 'HAVING',
+    definition: 'Filters groups or aggregate results after the GROUP BY clause has been applied.',
+    syntax: 'SELECT column, aggregate_function(column) FROM table GROUP BY column HAVING aggregate_condition;',
+    example: 'SELECT CategoryID, AVG(Price) FROM Product GROUP BY CategoryID HAVING AVG(Price) > 50;',
+    interviewTips: [
+      'HAVING is used to filter aggregated data, whereas WHERE is used to filter individual rows.',
+      'You can use both WHERE and HAVING in the same query; WHERE filters first, then GROUP BY groups, and then HAVING filters the groups.',
+      'Avoid using HAVING for conditions that could be filtered in WHERE (e.g. non-aggregates) to optimize performance.'
+    ]
+  },
+  {
+    id: 'innerjoin',
+    title: 'INNER JOIN',
+    definition: 'Returns records that have matching values in both tables being joined.',
+    syntax: 'SELECT columns FROM table1 INNER JOIN table2 ON table1.column = table2.column;',
+    example: 'SELECT Product.ProductName, Category.CategoryName FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID;',
+    interviewTips: [
+      'INNER JOIN is the default join type if you just specify JOIN.',
+      'If the join columns have the same name, use alias prefixes to avoid ambiguity errors.',
+      'Make sure to index join columns for optimal query execution plans in large databases.'
+    ]
+  },
+  {
+    id: 'leftjoin',
+    title: 'LEFT JOIN',
+    definition: 'Returns all records from the left table, and the matched records from the right table. If there is no match, NULL values are returned for the right table columns.',
+    syntax: 'SELECT columns FROM table1 LEFT JOIN table2 ON table1.column = table2.column;',
+    example: 'SELECT Customer.CustomerName, Orders.OrderID FROM Customer LEFT JOIN Orders ON Customer.CustomerID = Orders.CustomerID;',
+    interviewTips: [
+      'LEFT OUTER JOIN and LEFT JOIN are identical in behavior.',
+      'LEFT JOIN is extremely useful for finding records with no matching partner (e.g., finding customers with zero orders where OrderID IS NULL).',
+      'Order of tables matters: TableA LEFT JOIN TableB is NOT the same as TableB LEFT JOIN TableA.'
+    ]
+  },
+  {
+    id: 'rightjoin',
+    title: 'RIGHT JOIN',
+    definition: 'Returns all records from the right table, and the matched records from the left table. If there is no match, NULL values are returned for the left table columns.',
+    syntax: 'SELECT columns FROM table1 RIGHT JOIN table2 ON table1.column = table2.column;',
+    example: 'SELECT Orders.OrderID, Customer.CustomerName FROM Orders RIGHT JOIN Customer ON Orders.CustomerID = Customer.CustomerID;',
+    interviewTips: [
+      'RIGHT JOIN is the mirror image of LEFT JOIN. Any RIGHT JOIN can be rewritten as a LEFT JOIN by swapping the table order.',
+      'Many developers prefer to stick to LEFT JOIN exclusively for readability, as we read left-to-right.',
+      'Keep track of potential NULL values returned from the left table when performing subsequent operations.'
+    ]
+  },
+  {
+    id: 'subquery',
+    title: 'SUBQUERY',
+    definition: 'A query nested inside another query (such as SELECT, INSERT, UPDATE, or DELETE), acting as an operand.',
+    syntax: 'SELECT columns FROM table WHERE column = (SELECT column FROM table WHERE condition);',
+    example: 'SELECT * FROM Product WHERE Price > (SELECT AVG(Price) FROM Product);',
+    interviewTips: [
+      'Subqueries can return a single value (scalar), a single column (list), or an entire table.',
+      'A subquery is always enclosed in parentheses.',
+      'Understand the difference between single-row subqueries (=, >, <) and multi-row subqueries (IN, ANY, ALL, EXISTS).'
+    ]
+  },
+  {
+    id: 'correlatedsubquery',
+    title: 'CORRELATED SUBQUERY',
+    definition: 'A subquery that references columns of the outer query, executing once for each row evaluated by the outer query.',
+    syntax: 'SELECT columns FROM table_outer WHERE column OPERATOR (SELECT column FROM table_inner WHERE table_inner.col = table_outer.col);',
+    example: 'SELECT * FROM Product p1 WHERE Price > (SELECT AVG(Price) FROM Product p2 WHERE p2.CategoryID = p1.CategoryID);',
+    interviewTips: [
+      'Correlated subqueries are often slower than regular subqueries because they are executed repeatedly, once for each row in the outer query.',
+      'Use aliases to explicitly distinguish between outer table columns and inner table columns.',
+      'Often, a correlated subquery can be optimized or rewritten using joins or window functions.'
+    ]
+  }
+];
+
+// Re-export an empty array for problem references to keep other components compilable without breaking.
+export const QUESTIONS_PROBLEMS = [];

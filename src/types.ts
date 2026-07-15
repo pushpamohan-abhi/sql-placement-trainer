@@ -1,102 +1,67 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
+export type Difficulty = 'easy' | 'medium' | 'hard';
 
-export type Difficulty = 'Easy' | 'Medium' | 'Hard';
-
-export type SQLTopic =
-  | 'Basic SELECT'
-  | 'Filtering & Sorting'
-  | 'Aggregate Functions'
-  | 'GROUP BY'
-  | 'HAVING'
-  | 'JOINS'
-  | 'Subqueries'
-  | 'Views'
-  | 'Stored Procedures'
-  | 'Triggers';
-
-export interface ColumnDefinition {
+export interface TableColumn {
   name: string;
   type: string;
   isPrimaryKey?: boolean;
   isForeignKey?: boolean;
   references?: string;
-  description: string;
+  description?: string;
 }
 
 export interface TableSchema {
-  tableName: string;
+  name: string;
+  columns: TableColumn[];
   description: string;
-  columns: ColumnDefinition[];
-  rows: Record<string, any>[];
 }
 
 export interface DatabaseSchema {
-  Customers: TableSchema;
-  Orders: TableSchema;
-  Products: TableSchema;
-  Employees: TableSchema;
-  Departments: TableSchema;
+  id: string;
+  name: string;
+  description: string;
+  tables: TableSchema[];
 }
 
-export interface SQLQuestion {
-  id: number;
+export interface SQLProblem {
+  id: string;
   title: string;
-  topic: SQLTopic;
   difficulty: Difficulty;
-  question: string;
+  category: 'Basic Select' | 'Joins' | 'Aggregations' | 'Window Functions' | 'Subqueries & CTEs';
+  points: number;
+  description: string;
+  databaseSchemaId: string;
+  seedSql: string; // SQL statements to set up tables and insert mock data
+  expectedQuery: string; // SQL query that produces the correct output
   hint: string;
-  explanation: string;
-  correctSql: string;
-  initialCode?: string;
-  // Fallback precomputed results if query execution exceeds engine capability
-  precomputedResults?: {
-    columns: string[];
-    rows: Record<string, any>[];
-  };
+  interviewPrepFocus: string; // e.g. "Google Interview prep", "Goldman Sachs Tech Round"
+  tips: string[];
 }
 
-export interface UserProgress {
-  completedQuestionIds: number[];
-  starredQuestionIds: number[];
-  querySubmissions: Record<number, {
-    status: 'success' | 'failed';
-    userSql: string;
-    timestamp: string;
-  }>;
-  streakCount: number;
-  lastActiveDate: string | null;
-  readinessScore: number;
-}
-
-export interface MockTestQuestion {
-  questionId: number;
-  userAnswer: string;
-  isCompleted: boolean;
-  isFlagged: boolean;
-}
-
-export interface MockTest {
+export interface LeaderboardUser {
   id: string;
-  title: string;
-  durationMinutes: number;
-  timeRemainingSeconds: number;
-  difficulty: 'Mixed' | 'Easy' | 'Medium' | 'Hard';
-  questions: MockTestQuestion[];
-  isSubmitted: boolean;
-  submittedAt?: string;
-  score?: number; // percentage
-  correctCount?: number;
-  totalCount?: number;
+  name: string;
+  rank: number;
+  solvedCount: number;
+  points: number;
+  avatarColor: string;
+  companyPlaced?: string;
+  department: 'Computer Science' | 'Information Science' | 'Electronics' | 'Mechanical';
+  isCurrentUser?: boolean;
 }
 
-export interface MockTestHistoryItem {
-  id: string;
-  title: string;
-  date: string;
+export interface UserStats {
+  solvedProblems: string[]; // List of problem IDs solved
   score: number;
-  difficulty: string;
-  timeTakenMinutes: number;
+  streak: number;
+  lastActiveDate: string;
+  categoryProgress: { [category: string]: number };
+  dailyActivity: { date: string; solved: number; score: number }[];
+}
+
+export interface QueryResult {
+  success: boolean;
+  columns: string[];
+  rows: any[];
+  error?: string;
+  executionTime?: number;
 }

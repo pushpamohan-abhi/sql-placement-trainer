@@ -1,6 +1,6 @@
 {
   "name": "SQL Placement Trainer",
-  "description": "An interactive SQL training platform with 100 questions, mock tests, progress tracking, and an e-commerce database sandbox designed for placement preparation.",
+  "description": "Interactive SQL query trainer featuring live SQLite sandbox evaluation, dashboard analytics, competitive draft leaderboards, and an AI coaching tutor.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

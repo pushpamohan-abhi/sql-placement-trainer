@@ -1,256 +1,312 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import { useState, useEffect } from 'react';
-import Header from './components/Header';
-import HomeView from './components/HomeView';
-import TopicsView from './components/TopicsView';
-import PracticeView from './components/PracticeView';
-import MockTestView from './components/MockTestView';
-import DashboardView from './components/DashboardView';
-
-import { SQLQuestion, UserProgress, MockTestHistoryItem } from './types';
-import { sqlQuestions } from './data/questions';
+import React, { useState, useEffect } from 'react';
+import Sidebar from './components/Sidebar';
+import Dashboard from './components/Dashboard';
+import LearnSQL from './components/LearnSQL';
+import QueryEditor from './components/QueryEditor';
+import DatabaseViewer from './components/DatabaseViewer';
+import Results from './components/Results';
+import FacultyDashboard from './components/FacultyDashboard';
+import Login from './components/Login';
+import Welcome from './components/Welcome';
+import FacultyLogin from './components/FacultyLogin';
+import { SQL_PROBLEMS } from './data/problems';
+import { UserStats } from './types';
+import { Edit3, CheckCircle, X, ArrowLeft } from 'lucide-react';
 
 export default function App() {
-  // Navigation State
-  const [currentTab, setCurrentTab] = useState<string>('home');
-  const [selectedQuestionId, setSelectedQuestionId] = useState<number>(1);
-
-  // Dark Mode State
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('sql_placement_dark_mode');
-    return saved ? saved === 'true' : true; // Default to dark mode for modern aesthetic
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
+    const role = localStorage.getItem('sql_trainer_role');
+    if (role === 'faculty') {
+      return !!localStorage.getItem('sql_trainer_faculty_id');
+    }
+    return !!(localStorage.getItem('sql_trainer_username') && localStorage.getItem('sql_trainer_student_usn'));
   });
 
-  // User Progress State
-  const [progress, setProgress] = useState<UserProgress>(() => {
-    const saved = localStorage.getItem('sql_placement_user_progress');
+  const [isFaculty, setIsFaculty] = useState<boolean>(() => {
+    return localStorage.getItem('sql_trainer_role') === 'faculty';
+  });
+
+  const [loginMode, setLoginMode] = useState<'welcome' | 'student-login' | 'faculty-login'>('welcome');
+
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    const role = localStorage.getItem('sql_trainer_role');
+    return role === 'faculty' ? 'faculty-dashboard' : 'dashboard';
+  });
+  
+  // Custom Name states
+  const [userName, setUserName] = useState<string>(() => {
+    return localStorage.getItem('sql_trainer_username') || '';
+  });
+  const [isNameModalOpen, setIsNameModalOpen] = useState<boolean>(false);
+  const [tempName, setTempName] = useState<string>(userName);
+
+  const handleLoginSuccess = (credentials: {
+    name: string;
+    usn: string;
+    section: string;
+    college: string;
+  }) => {
+    localStorage.setItem('sql_trainer_username', credentials.name);
+    localStorage.setItem('sql_trainer_student_usn', credentials.usn);
+    localStorage.setItem('sql_trainer_student_section', credentials.section);
+    localStorage.setItem('sql_trainer_student_college', credentials.college);
+    localStorage.setItem('sql_trainer_role', 'student');
+    setIsFaculty(false);
+    setUserName(credentials.name);
+    setTempName(credentials.name);
+    setIsLoggedIn(true);
+    setActiveTab('dashboard');
+  };
+
+  const handleFacultyLoginSuccess = (facultyId: string) => {
+    localStorage.setItem('sql_trainer_username', 'Faculty (' + facultyId + ')');
+    localStorage.setItem('sql_trainer_role', 'faculty');
+    localStorage.setItem('sql_trainer_faculty_id', facultyId);
+    setIsFaculty(true);
+    setUserName('Faculty (' + facultyId + ')');
+    setTempName('Faculty (' + facultyId + ')');
+    setIsLoggedIn(true);
+    setActiveTab('faculty-dashboard');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('sql_trainer_username');
+    localStorage.removeItem('sql_trainer_student_usn');
+    localStorage.removeItem('sql_trainer_student_section');
+    localStorage.removeItem('sql_trainer_student_college');
+    localStorage.removeItem('sql_trainer_role');
+    localStorage.removeItem('sql_trainer_faculty_id');
+    setIsLoggedIn(false);
+    setIsFaculty(false);
+    setLoginMode('welcome');
+  };
+
+  // Selected Problem State (for navigation from syllabus or suggestions)
+  const [selectedProblemId, setSelectedProblemId] = useState<string>(SQL_PROBLEMS[0].id);
+
+  // User stats state (keeps solved problems live)
+  const [stats, setStats] = useState<UserStats>(() => {
+    const saved = localStorage.getItem('sql_trainer_stats');
     if (saved) {
       try {
         return JSON.parse(saved);
-      } catch (e) {
-        // use default
-      }
+      } catch (e) {}
     }
+    
+    const today = new Date().toISOString().split('T')[0];
     return {
-      completedQuestionIds: [],
-      starredQuestionIds: [],
-      querySubmissions: {},
-      streakCount: 1, // Start with 1 day
-      lastActiveDate: new Date().toLocaleDateString(),
-      readinessScore: 0
+      solvedProblems: [],
+      score: 0,
+      streak: 1,
+      lastActiveDate: today,
+      categoryProgress: {},
+      dailyActivity: [
+        { date: today, solved: 0, score: 0 }
+      ]
     };
   });
 
-  // Mock Test History State
-  const [mockTestHistory, setMockTestHistory] = useState<MockTestHistoryItem[]>(() => {
-    const saved = localStorage.getItem('sql_placement_mock_history');
-    return saved ? JSON.parse(saved) : [];
-  });
-
-  // Theme Toggler Effect
+  // Persist userName
   useEffect(() => {
-    const root = window.document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    localStorage.setItem('sql_placement_dark_mode', String(darkMode));
-  }, [darkMode]);
+    localStorage.setItem('sql_trainer_username', userName);
+  }, [userName]);
 
-  // Synchronize progress to LocalStorage
+  // Persist stats
   useEffect(() => {
-    localStorage.setItem('sql_placement_user_progress', JSON.stringify(progress));
-  }, [progress]);
+    localStorage.setItem('sql_trainer_stats', JSON.stringify(stats));
+  }, [stats]);
 
-  // Synchronize mock test history to LocalStorage
-  useEffect(() => {
-    localStorage.setItem('sql_placement_mock_history', JSON.stringify(mockTestHistory));
-  }, [mockTestHistory]);
+  // Solve problem action handler
+  const handleSolveProblem = (problemId: string, points: number) => {
+    if (stats.solvedProblems.includes(problemId)) return;
 
-  // Handle Question Completed
-  const handleQuestionCompleted = (questionId: number, userSql: string, isSuccessful: boolean) => {
-    setProgress((prev) => {
-      const isAlreadySolved = prev.completedQuestionIds.includes(questionId);
-      const isStarred = prev.starredQuestionIds.includes(questionId);
-
-      // Check active daily streak
-      const todayStr = new Date().toLocaleDateString();
-      let newStreak = prev.streakCount;
-      if (isSuccessful && prev.lastActiveDate !== todayStr) {
-        newStreak = prev.streakCount + 1;
-      }
-
-      // Add to completed lists if correct
-      const completedList = isSuccessful
-        ? (isAlreadySolved ? prev.completedQuestionIds : [...prev.completedQuestionIds, questionId])
-        : prev.completedQuestionIds.filter(id => id !== questionId);
-
-      // Save submission details
-      const submissions = { ...prev.querySubmissions };
-      submissions[questionId] = {
-        status: isSuccessful ? 'success' : 'failed',
-        userSql,
-        timestamp: new Date().toLocaleString()
-      };
-
-      const updatedProgress = {
-        ...prev,
-        completedQuestionIds: completedList,
-        querySubmissions: submissions,
-        streakCount: newStreak,
-        lastActiveDate: todayStr,
-        readinessScore: prev.readinessScore // will compute next
-      };
-
-      // Compute readiness score
-      updatedProgress.readinessScore = calculateReadinessScore(completedList, newStreak, mockTestHistory);
-
-      return updatedProgress;
-    });
-  };
-
-  // Toggle Star / Favorite
-  const handleToggleStar = (questionId: number) => {
-    setProgress((prev) => {
-      const isStarred = prev.starredQuestionIds.includes(questionId);
-      const updatedStarred = isStarred
-        ? prev.starredQuestionIds.filter(id => id !== questionId)
-        : [...prev.starredQuestionIds, questionId];
+    const today = new Date().toISOString().split('T')[0];
+    setStats(prev => {
+      const updatedSolved = [...prev.solvedProblems, problemId];
+      const updatedScore = prev.score + points;
+      
+      const updatedDaily = prev.dailyActivity.map(day => {
+        if (day.date === today) {
+          return {
+            ...day,
+            solved: day.solved + 1,
+            score: day.score + points
+          };
+        }
+        return day;
+      });
 
       return {
         ...prev,
-        starredQuestionIds: updatedStarred
+        solvedProblems: updatedSolved,
+        score: updatedScore,
+        dailyActivity: updatedDaily
       };
     });
   };
 
-  // Add Mock Test To History
-  const handleTestSavedToHistory = (item: MockTestHistoryItem) => {
-    setMockTestHistory((prev) => [item, ...prev]);
-  };
-
-  // Force update score on test submissions
-  const handleUpdateReadinessScore = () => {
-    setProgress((prev) => {
-      const score = calculateReadinessScore(prev.completedQuestionIds, prev.streakCount, mockTestHistory);
-      return {
-        ...prev,
-        readinessScore: score
-      };
-    });
-  };
-
-  // Clear Transcripts history
-  const handleClearMockHistory = () => {
-    if (confirm("Are you sure you want to delete all past mock exam scorecard transcripts? This cannot be undone.")) {
-      setMockTestHistory([]);
+  const handleSaveName = () => {
+    if (tempName.trim()) {
+      setUserName(tempName.trim());
+      setIsNameModalOpen(false);
     }
   };
 
-  // Mathematical algorithm for placement score calculations
-  const calculateReadinessScore = (solvedIds: number[], streak: number, history: MockTestHistoryItem[]) => {
-    // 1. Core question completions (weighted)
-    // Max 70 points
-    let questionScore = 0;
-    solvedIds.forEach(id => {
-      const q = sqlQuestions.find(item => item.id === id);
-      if (q) {
-        if (q.difficulty === 'Easy') questionScore += 1;
-        else if (q.difficulty === 'Medium') questionScore += 1.5;
-        else if (q.difficulty === 'Hard') questionScore += 2.5;
-      }
-    });
-
-    // Max theoretical score is: (40 * 1) + (40 * 1.5) + (20 * 2.5) = 40 + 60 + 50 = 150 points.
-    // Scale questionScore to a maximum of 70 points:
-    const scaledQuestionScore = Math.min(70, Math.round((questionScore / 150) * 70));
-
-    // 2. Habitual streak bonus
-    // Max 10 points (1 point per active streak day, capped at 10)
-    const streakScore = Math.min(10, streak);
-
-    // 3. Exam performance bonus
-    // Max 20 points (Based on top mock test score: e.g. 100% on a test yields 20 points)
-    const maxExamScore = history.length > 0 ? Math.max(...history.map(h => h.score)) : 0;
-    const examScore = Math.round((maxExamScore / 100) * 20);
-
-    return Math.min(100, scaledQuestionScore + streakScore + examScore);
+  const handleNavigateToPractice = (problemId: string) => {
+    setSelectedProblemId(problemId);
+    setActiveTab('practice-sql');
   };
+
+  if (!isLoggedIn) {
+    if (loginMode === 'welcome') {
+      return (
+        <Welcome 
+          onSelectRole={(role) => setLoginMode(role === 'student' ? 'student-login' : 'faculty-login')} 
+        />
+      );
+    }
+    if (loginMode === 'faculty-login') {
+      return (
+        <FacultyLogin 
+          onLoginSuccess={handleFacultyLoginSuccess}
+          onBack={() => setLoginMode('welcome')}
+        />
+      );
+    }
+    // student-login
+    return (
+      <div className="relative min-h-screen">
+        <button
+          onClick={() => setLoginMode('welcome')}
+          className="absolute top-6 left-6 z-20 flex items-center gap-1.5 text-xs text-gray-400 hover:text-white font-mono cursor-pointer transition-all bg-[#0E1524] border border-gray-800 rounded-lg px-3.5 py-1.5 shadow-md hover:bg-gray-800"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to Role Selection</span>
+        </button>
+        <Login onLoginSuccess={handleLoginSuccess} />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-gray-800 dark:text-slate-100 transition-colors duration-200">
-      {/* Header bar */}
-      <Header
-        currentTab={currentTab}
-        setCurrentTab={setCurrentTab}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-        progress={progress}
+    <div id="main-container" className="flex h-screen bg-[#080B11] text-gray-200 overflow-hidden font-sans select-none">
+      
+      {/* 1. Primary Left Navigation Sidebar */}
+      <Sidebar 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+        userName={userName}
+        onChangeName={() => {
+          setTempName(userName);
+          setIsNameModalOpen(true);
+        }}
+        solvedCount={stats.solvedProblems.length}
+        totalCount={SQL_PROBLEMS.length}
+        onLogout={handleLogout}
       />
 
-      {/* Main Container View Router */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {currentTab === 'home' && (
-          <HomeView
-            progress={progress}
-            questions={sqlQuestions}
-            setCurrentTab={setCurrentTab}
-            setSelectedQuestionId={setSelectedQuestionId}
+      {/* 2. Unified Content Rendering Pane */}
+      <main className="flex-1 h-full overflow-hidden flex flex-col relative">
+        {activeTab === 'dashboard' && (
+          <Dashboard 
+            stats={stats} 
+            userName={userName}
+            onNavigateToTab={setActiveTab}
+            onSelectProblem={setSelectedProblemId}
+            onLogout={handleLogout}
           />
         )}
 
-        {currentTab === 'topics' && (
-          <TopicsView
-            questions={sqlQuestions}
-            progress={progress}
-            onSelectQuestion={setSelectedQuestionId}
-            setCurrentTab={setCurrentTab}
-            onToggleStar={handleToggleStar}
+        {activeTab === 'learn-sql' && (
+          <LearnSQL 
+            onPracticeTopic={handleNavigateToPractice}
           />
         )}
 
-        {currentTab === 'practice' && (
-          <PracticeView
-            questions={sqlQuestions}
-            selectedQuestionId={selectedQuestionId}
-            setSelectedQuestionId={setSelectedQuestionId}
-            progress={progress}
-            onQuestionCompleted={handleQuestionCompleted}
-            onToggleStar={handleToggleStar}
+        {activeTab === 'practice-sql' && (
+          <QueryEditor 
+            stats={stats}
+            onSolveProblem={handleSolveProblem}
+            selectedProblemId={selectedProblemId}
+            setSelectedProblemId={setSelectedProblemId}
+            setLastQueryError={() => {}}
           />
         )}
 
-        {currentTab === 'mock' && (
-          <MockTestView
-            questions={sqlQuestions}
-            onTestSavedToHistory={handleTestSavedToHistory}
-            onUpdateReadinessScore={handleUpdateReadinessScore}
+        {activeTab === 'db-viewer' && (
+          <DatabaseViewer />
+        )}
+
+        {activeTab === 'results' && (
+          <Results 
+            stats={stats}
+            onNavigateToPractice={handleNavigateToPractice}
+            onNavigateToTab={setActiveTab}
           />
         )}
 
-        {currentTab === 'dashboard' && (
-          <DashboardView
-            progress={progress}
-            questions={sqlQuestions}
-            mockTestHistory={mockTestHistory}
-            onClearMockHistory={handleClearMockHistory}
-            setCurrentTab={setCurrentTab}
-            setSelectedQuestionId={setSelectedQuestionId}
+        {activeTab === 'faculty-dashboard' && (
+          <FacultyDashboard 
+            stats={stats}
+            userName={userName}
           />
         )}
       </main>
 
-      {/* Humble Footer */}
-      <footer className="border-t border-gray-200 dark:border-slate-900 bg-white dark:bg-slate-900/40 py-6 text-center text-xs text-gray-400 dark:text-slate-600 transition-colors duration-200 select-none">
-        <p className="font-sans">
-          SQL Placement Trainer © 2026 • Made with ❤️ for placement candidates and aspiring developers.
-        </p>
-      </footer>
+      {/* 3. Student Name Customization Modal */}
+      {isNameModalOpen && (
+        <div className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-[#0B0F19] border border-gray-800 rounded-xl p-6 w-full max-w-md shadow-2xl relative overflow-hidden font-sans">
+            <button 
+              onClick={() => setIsNameModalOpen(false)}
+              className="absolute right-4 top-4 text-gray-500 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            
+            <div className="flex items-center space-x-3 mb-4">
+              <div className="bg-blue-600/10 p-2 rounded-lg text-blue-400">
+                <Edit3 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">Student ID Card</h3>
+                <p className="text-[10px] text-gray-400">Identify your submissions on the Faculty Dashboard.</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider font-mono mb-1.5">Candidate Full Name</label>
+                <input
+                  type="text"
+                  value={tempName}
+                  onChange={(e) => setTempName(e.target.value)}
+                  placeholder="Enter full name..."
+                  className="w-full bg-[#111827] border border-gray-800 rounded-lg px-4 py-2 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-blue-600 transition-colors font-mono"
+                  maxLength={30}
+                />
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-2">
+                <button
+                  onClick={() => setIsNameModalOpen(false)}
+                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#111827] border border-gray-800 text-gray-400 hover:text-white cursor-pointer transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveName}
+                  className="px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/10 cursor-pointer transition-colors flex items-center gap-1"
+                >
+                  <CheckCircle className="h-3.5 w-3.5" />
+                  <span>Update Roster</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
